@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # Brollo is made for Windows, and some tests only say something there.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install FFmpeg
+        # Chocolatey puts a launcher on the PATH. Stopping that one leaves the real FFmpeg running.
+        run: |
+          choco install ffmpeg --yes --no-progress
+          "$env:ChocolateyInstall\lib\ffmpeg\tools\ffmpeg\bin" >> $env:GITHUB_PATH
+      - name: Build
+        run: dotnet build
+      - name: Test the app
+        run: dotnet test --no-build
+      - name: Test the page
+        run: npm test --prefix web -- --watch=false
+      - name: Check the format of the page
+        run: npm run format:check --prefix web
+      - name: Test the extension
+        run: node --test tools/extension/server.test.js
