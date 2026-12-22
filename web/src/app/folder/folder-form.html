@@ -1,0 +1,47 @@
+<form (submit)="submit($event)">
+  <label for="folder">Folder with your photos and videos</label>
+  <div class="row">
+    <input
+      #field
+      id="folder"
+      type="text"
+      placeholder="C:\Users\you\Pictures"
+      autocomplete="off"
+      spellcheck="false"
+      aria-describedby="folder-problem"
+      [attr.aria-invalid]="problem() ? true : null"
+      [value]="path()"
+      [disabled]="opening()"
+      (input)="path.set(field.value)"
+    />
+    <button
+      type="button"
+      class="button"
+      [attr.aria-expanded]="browsing()"
+      [disabled]="opening()"
+      (click)="browsing.set(!browsing())"
+    >
+      Browse
+    </button>
+    <button type="submit" class="button primary" [disabled]="opening()">Open</button>
+  </div>
+</form>
+<p id="folder-problem" role="alert">{{ problem() }}</p>
+
+@if (opening()) {
+  <p role="status">Opening the folder…</p>
+} @else if (browsing()) {
+  <app-folder-browser (selected)="path.set($event)" />
+} @else if (store.others().length > 0) {
+  <h3>Opened before</h3>
+  <ul>
+    @for (folder of store.others(); track folder) {
+      <li>
+        <button type="button" [title]="folder" (click)="open(folder)">
+          <span>{{ folder | folderName }}</span>
+          <span class="path">{{ folder }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+}

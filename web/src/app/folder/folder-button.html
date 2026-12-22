@@ -1,0 +1,34 @@
+<button
+  type="button"
+  class="icon-button"
+  aria-label="Open another folder"
+  [title]="'Open another folder\n' + (store.current() ?? '')"
+  (click)="show(dialog)"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M3.5 18V6.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18Z"
+    />
+  </svg>
+</button>
+
+<dialog #dialog aria-labelledby="folder-title" closedby="any" (close)="visible.set(false)">
+  @if (visible()) {
+    <header>
+      <h2 id="folder-title">Open another folder</h2>
+      <button type="button" class="icon-button" aria-label="Close" (click)="dialog.close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
+    <app-folder-form />
+    @if (models.canFindPeople()) {
+      <p>The names you gave to people stay with their folder.</p>
+    }
+    @if (models.available().length > 0) {
+      <section aria-labelledby="models-title">
+        <h2 id="models-title">Add a feature</h2>
+        <app-model-form />
+      </section>
+    }
+  }
+</dialog>

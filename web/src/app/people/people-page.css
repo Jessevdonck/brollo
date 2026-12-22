@@ -1,0 +1,29 @@
+ul {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+li > a {
+  width: 100%;
+  margin-bottom: 8px;
+  border-radius: 50%;
+}
+
+img {
+  border-radius: 50%;
+  transition: scale var(--fast);
+}
+
+a:hover img {
+  scale: 1.03;
+}
+
+span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}

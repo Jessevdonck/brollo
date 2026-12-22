@@ -1,0 +1,96 @@
+<dialog
+  #dialog
+  tabindex="-1"
+  [attr.aria-label]="name()"
+  (close)="index.set(null)"
+  (keydown)="onKey($event)"
+>
+  <div class="stage" (click)="close()">
+    @if (result().kind === 'Photo' || unplayable()) {
+      <img [src]="still(start(), 'Large')" [alt]="name()" (click)="$event.stopPropagation()" />
+    } @else {
+      @for (url of [content()]; track url) {
+        <video
+          #video
+          controls
+          playsinline
+          [src]="url + '#t=' + start()"
+          (error)="unplayable.set(true)"
+          (click)="$event.stopPropagation()"
+        ></video>
+      }
+    }
+  </div>
+
+  <footer>
+    <div class="title">
+      <p>
+        <button type="button" class="name" title="Show in folder" (click)="showInFolder()">
+          {{ name() }}
+        </button>
+        @if (unplayable()) {
+          <span>This browser cannot play the video.</span>
+        }
+      </p>
+      @if (description(); as text) {
+        <button
+          type="button"
+          class="info"
+          aria-label="Description"
+          [attr.aria-pressed]="settings.showDescription()"
+          (click)="settings.toggleDescription()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 7.5v.01" />
+          </svg>
+        </button>
+        @if (!settings.showDescription()) {
+          <p class="preview" role="tooltip">{{ text }}</p>
+        }
+      }
+    </div>
+    @if (folderProblem(); as problem) {
+      <p role="alert">{{ problem }}</p>
+    }
+    @if (place(); as found) {
+      <p>{{ found.isEstimated ? 'Probably ' : '' }}{{ found.label }}</p>
+    }
+    @if (settings.showDescription() && description(); as text) {
+      <p class="description">{{ text }}</p>
+    }
+    @if (!unplayable() && moments().length > 1) {
+      <ul>
+        @for (moment of moments(); track moment.timestamp) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-label]="'Go to ' + (moment.timestamp | duration)"
+              (click)="jumpTo(moment)"
+            >
+              <img [src]="still(moment.timestamp, 'Small')" alt="" />
+              {{ moment.timestamp | duration }}
+              @if (moment.text) {
+                <span class="quote">“{{ moment.text }}”</span>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </footer>
+
+  <button type="button" class="close" aria-label="Close" (click)="close()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+  </button>
+  @if (index()! > 0) {
+    <button type="button" class="previous" aria-label="Previous" (click)="move(-1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+    </button>
+  }
+  @if (index()! < results().length - 1) {
+    <button type="button" class="next" aria-label="Next" (click)="move(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+    </button>
+  }
+</dialog>

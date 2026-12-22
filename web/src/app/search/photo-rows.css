@@ -1,0 +1,23 @@
+/* Every photo keeps its own shape. Growing in proportion to that shape gives all photos in a row the same height. */
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  --ratio: 1.4;
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row-height));
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+}
+
+/* Fills the rest of the last row, so its photos do not become larger than the others. */
+ul::after {
+  content: '';
+  flex: 1000000 1 0;
+}

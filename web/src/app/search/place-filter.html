@@ -1,0 +1,34 @@
+<app-filter-menu name="Places" [(open)]="editing" [active]="!!place()" (cleared)="changed.emit('')">
+  <svg icon class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 21c4.5-4.6 6.8-8.1 6.8-11a6.8 6.8 0 0 0-13.6 0c0 2.9 2.3 6.4 6.8 11Z" />
+    <circle cx="12" cy="10" r="2.5" />
+  </svg>
+  <span label>{{ place() }}</span>
+  @if (editing() && (place() || suggestions().length > 0)) {
+    <form class="panel" (submit)="apply($event, field.value)">
+      <input
+        #field
+        type="text"
+        name="place"
+        aria-label="City, region or country"
+        placeholder="City, region or country"
+        autocomplete="off"
+        maxlength="200"
+        list="places"
+        [value]="place()"
+      />
+      <datalist id="places">
+        @for (suggestion of suggestions(); track suggestion.label) {
+          <option [value]="suggestion.label"></option>
+        }
+      </datalist>
+      <button type="submit" class="button primary">Show</button>
+      <small>
+        Place names from
+        <a href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0
+      </small>
+    </form>
+  } @else if (editing()) {
+    <p class="panel">No places found yet. They come from photos that know where they were made.</p>
+  }
+</app-filter-menu>

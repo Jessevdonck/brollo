@@ -1,0 +1,17 @@
+@if (models.missing()) {
+  <main>
+    <h1><app-logo /></h1>
+    <p>
+      Brollo downloads these files once. After that, it works without internet. Your photos and
+      videos stay on this computer.
+    </p>
+    <app-model-form />
+  </main>
+} @else if (folders.missing()) {
+  <main>
+    <h1><app-logo /></h1>
+    <app-folder-form />
+  </main>
+} @else if (!folders.loading() && !models.loading()) {
+  <router-outlet />
+}

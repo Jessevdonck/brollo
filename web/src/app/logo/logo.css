@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  height: 40px;
+  fill: currentColor;
+}
+
+.back {
+  fill: light-dark(#a1a1a6, #8a8a90);
+}

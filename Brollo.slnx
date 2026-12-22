@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Brollo.Api/Brollo.Api.csproj" />
+    <Project Path="src/Brollo.Cli/Brollo.Cli.csproj" />
+    <Project Path="src/Brollo.Descriptions/Brollo.Descriptions.csproj" />
+    <Project Path="src/Brollo.Embeddings/Brollo.Embeddings.csproj" />
+    <Project Path="src/Brollo.Faces/Brollo.Faces.csproj" />
+    <Project Path="src/Brollo.Indexing/Brollo.Indexing.csproj" />
+    <Project Path="src/Brollo.Places/Brollo.Places.csproj" />
+    <Project Path="src/Brollo.Search/Brollo.Search.csproj" />
+    <Project Path="src/Brollo.Speech/Brollo.Speech.csproj" />
+    <Project Path="src/Brollo.Translation/Brollo.Translation.csproj" />
+    <Project Path="src/Brollo.Video/Brollo.Video.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Brollo.Api.Tests/Brollo.Api.Tests.csproj" />
+    <Project Path="tests/Brollo.Descriptions.Tests/Brollo.Descriptions.Tests.csproj" />
+    <Project Path="tests/Brollo.Embeddings.Tests/Brollo.Embeddings.Tests.csproj" />
+    <Project Path="tests/Brollo.Faces.Tests/Brollo.Faces.Tests.csproj" />
+    <Project Path="tests/Brollo.Indexing.Tests/Brollo.Indexing.Tests.csproj" />
+    <Project Path="tests/Brollo.Places.Tests/Brollo.Places.Tests.csproj" />
+    <Project Path="tests/Brollo.Search.Tests/Brollo.Search.Tests.csproj" />
+    <Project Path="tests/Brollo.Speech.Tests/Brollo.Speech.Tests.csproj" />
+    <Project Path="tests/Brollo.Translation.Tests/Brollo.Translation.Tests.csproj" />
+    <Project Path="tests/Brollo.Video.Tests/Brollo.Video.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,59 @@
+<app-filter-menu
+  #menu
+  [(open)]="open"
+  name="People"
+  [active]="personId() !== null"
+  (cleared)="changed.emit(null)"
+>
+  <svg icon class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+  </svg>
+  <span label>{{ name() ?? 'This person' }}</span>
+  @if (open()) {
+    <div class="panel">
+      @if (store.people().length > 0) {
+        @if (searchable()) {
+          <input
+            #field
+            type="search"
+            aria-label="Search by name"
+            placeholder="Search by name"
+            autocomplete="off"
+            maxlength="100"
+            (input)="text.set(field.value)"
+          />
+        }
+        <ul>
+          @for (person of shown(); track person.id) {
+            <li>
+              <button
+                type="button"
+                [attr.aria-label]="person.name ?? 'Person without a name'"
+                [attr.aria-pressed]="person.id === personId()"
+                (click)="menu.close(); changed.emit(person.id)"
+              >
+                <img [src]="faceUrl(person.coverFaceId)" alt="" loading="lazy" decoding="async" />
+                {{ person.name }}
+              </button>
+            </li>
+          } @empty {
+            <li class="nobody">Nobody with this name.</li>
+          }
+        </ul>
+        <div class="more">
+          @if (personId(); as id) {
+            <a [routerLink]="['/people', id]">Change name or faces</a>
+          } @else {
+            <a routerLink="/people">Add or change names</a>
+          }
+          @if (found().length > shown().length) {
+            <small>{{ shown().length }} of {{ found().length }}</small>
+          }
+        </div>
+      } @else {
+        <p>Nobody found yet. People appear here when they are in more than one photo or video.</p>
+      }
+    </div>
+  }
+</app-filter-menu>

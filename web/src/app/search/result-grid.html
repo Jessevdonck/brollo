@@ -1,0 +1,24 @@
+<ul [style.--row-height.px]="size.rowHeight()">
+  @for (result of results(); track result.fileId; let index = $index) {
+    <li #item>
+      <button type="button" [attr.aria-label]="'Open ' + result.path" (click)="opened.emit(index)">
+        <img
+          #photo
+          [src]="thumbnail(result)"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          (load)="fit(item, photo)"
+        />
+        @if (result.moments[0]; as moment) {
+          <span class="time">{{ moment.timestamp | duration }}</span>
+          @if (moment.text) {
+            <span class="quote">“{{ moment.text }}”</span>
+          }
+        } @else if (result.kind === 'Video') {
+          <span class="time" aria-hidden="true">▶</span>
+        }
+      </button>
+    </li>
+  }
+</ul>

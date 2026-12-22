@@ -1,0 +1,69 @@
+<nav>
+  <a routerLink="/people">‹ People</a>
+  <app-theme-toggle />
+</nav>
+@if (person(); as person) {
+  <h1><app-person-name [person]="person" (renamed)="show($event)" /></h1>
+}
+
+@if (loaded.error()) {
+  <p role="alert">The faces could not be loaded. Check that Brollo is running and try again.</p>
+} @else if (group(); as group) {
+  @if (group.faces.length > 0) {
+    <p>
+      {{ group.total }} {{ group.total === 1 ? 'face' : 'faces' }}, the clearest first. Select the
+      ones that are someone else.
+    </p>
+    <ul>
+      @for (face of group.faces; track face.id) {
+        <li>
+          <button
+            type="button"
+            [title]="face.path"
+            [attr.aria-label]="'Face in ' + face.path"
+            [attr.aria-pressed]="selected().has(face.id)"
+            (click)="toggle(face.id)"
+          >
+            <img [src]="faceUrl(face.id)" alt="" loading="lazy" decoding="async" />
+          </button>
+        </li>
+      }
+    </ul>
+    @if (group.total > group.faces.length) {
+      <button
+        type="button"
+        class="button more"
+        [disabled]="loaded.isLoading()"
+        (click)="showMore()"
+      >
+        Show more ({{ group.total - group.faces.length }})
+      </button>
+    }
+  } @else {
+    <p>There are no faces here anymore.</p>
+  }
+}
+
+@if (selected().size > 0) {
+  <form (submit)="move($event, field.value)">
+    <label for="new-name">{{ selected().size }} selected. Who is this?</label>
+    <input
+      #field
+      id="new-name"
+      type="text"
+      placeholder="Name, or leave empty"
+      autocomplete="off"
+      maxlength="100"
+      list="names"
+    />
+    <datalist id="names">
+      @for (name of store.names(); track name) {
+        <option [value]="name"></option>
+      }
+    </datalist>
+    <button type="submit" class="button primary">Move</button>
+    @if (failed()) {
+      <p role="alert">The faces were not moved. Try again.</p>
+    }
+  </form>
+}

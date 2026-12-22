@@ -1,0 +1,22 @@
+<app-filter-menu name="Dates" [(open)]="editing" [active]="!!(from() || to())" (cleared)="clear()">
+  <svg icon class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
+    <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+  </svg>
+  <span label>
+    @if (from() && to()) {
+      {{ from() | date }} – {{ to() | date }}
+    } @else if (from()) {
+      Since {{ from() | date }}
+    } @else if (to()) {
+      Until {{ to() | date }}
+    }
+  </span>
+  @if (editing()) {
+    <form class="panel" (submit)="apply($event, first.value, last.value)">
+      <label>From <input #first type="date" name="from" [value]="from()" /></label>
+      <label>To <input #last type="date" name="to" [value]="to()" /></label>
+      <button type="submit" class="button primary">Show</button>
+    </form>
+  }
+</app-filter-menu>

@@ -1,0 +1,45 @@
+form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 4px 0 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  transition: background var(--fast);
+}
+
+form:hover,
+form:focus-within {
+  background: var(--surface-strong);
+}
+
+form > svg {
+  flex: none;
+  width: 20px;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+}
+
+input::placeholder {
+  color: var(--text-secondary);
+}
+
+input::-webkit-search-cancel-button {
+  display: none;
+}

@@ -1,0 +1,84 @@
+:host {
+  --edge: clamp(12px, 2vw, 24px);
+  display: block;
+  min-height: 100vh;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px var(--edge) 12px;
+  background: var(--background);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 420px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 760px;
+}
+
+app-search-bar {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin-right: 4px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+app-size-slider {
+  margin: 0 12px;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.link {
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+main {
+  padding: 0 var(--edge) 40px;
+}
+
+main > .more {
+  margin: 24px 0;
+}
+
+main > p {
+  margin-top: 18vh;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+@media (width < 640px) {
+  app-size-slider {
+    display: none;
+  }
+}

@@ -1,0 +1,7 @@
+<p class="visually-hidden" role="status">Searching…</p>
+<ul aria-hidden="true" [style.--row-height.px]="size.rowHeight()">
+  @for (ratio of ratios; track $index) {
+    <li #tile [style.--ratio]="ratio" [class.seen]="$index === current()"></li>
+  }
+</ul>
+<div #finder class="finder" aria-hidden="true"></div>

@@ -1,0 +1,27 @@
+<div class="choice" [class.active]="active()">
+  <button
+    #button
+    type="button"
+    [title]="name()"
+    [attr.aria-label]="active() ? null : name()"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+  >
+    <ng-content select="[icon]" />
+    @if (active()) {
+      <span><ng-content select="[label]" /></span>
+    }
+  </button>
+  @if (active()) {
+    <button
+      type="button"
+      class="clear"
+      title="Remove this filter"
+      aria-label="Remove this filter"
+      (click)="close(); cleared.emit()"
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8M16 8l-8 8" /></svg>
+    </button>
+  }
+</div>
+<ng-content />

@@ -1,0 +1,48 @@
+using Brollo.Api.Folders;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Options;
+
+namespace Brollo.Api.Endpoints;
+
+internal static class LibraryEndpoints
+{
+    public static void MapLibrary(this IEndpointRouteBuilder api)
+    {
+        api.MapGet("/library", GetLibrary);
+        api.MapPut("/library", OpenFolder).AddEndpointFilter<LocalOnlyFilter>();
+        api.MapGet("/folders", ListFolders).AddEndpointFilter<LocalOnlyFilter>();
+    }
+
+    private static LibraryInfo GetLibrary(FolderList folders, IOptions<LibraryOptions> options) =>
+        new(
+            options.Value.HasFolder ? FolderList.Normalize(options.Value.MediaFolder) : null,
+            [.. folders.GetAll().Select(known => known.Path)]);
+
+    private static Results<Ok<FolderListing>, ValidationProblem> ListFolders(FolderBrowser browser, string? path) =>
+        path is not null && FolderChecker.FindReadProblem(path) is { } problem
+            ? Validation.Problem(nameof(path), problem)
+            : TypedResults.Ok(browser.List(path));
+
+    private static Results<Ok, Accepted, ValidationProblem> OpenFolder(
+        FolderChoice choice, FolderChecker checker, IOptions<LibraryOptions> options, IAppRestart restart)
+    {
+        // Windows puts quotes around a copied path.
+        var folder = choice.Folder?.Trim().Trim('"') ?? "";
+        if (checker.FindProblem(folder) is { } problem)
+        {
+            return Validation.Problem("folder", problem);
+        }
+
+        if (options.Value.HasFolder && FolderList.AreSame(folder, options.Value.MediaFolder))
+        {
+            return TypedResults.Ok();
+        }
+
+        restart.Request(FolderList.Normalize(folder));
+        return TypedResults.Accepted("/api/library");
+    }
+
+    private sealed record LibraryInfo(string? Folder, IReadOnlyList<string> KnownFolders);
+
+    private sealed record FolderChoice(string? Folder);
+}

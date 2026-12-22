@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Brollo.Embeddings\Brollo.Embeddings.csproj" />
+    <ProjectReference Include="..\Brollo.Indexing\Brollo.Indexing.csproj" />
+    <ProjectReference Include="..\Brollo.Search\Brollo.Search.csproj" />
+  </ItemGroup>
+
+</Project>

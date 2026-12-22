@@ -1,0 +1,33 @@
+<nav>
+  <a routerLink="/">‹ Search</a>
+  <app-theme-toggle />
+</nav>
+<h1>People</h1>
+
+@if (store.failed()) {
+  <p role="alert">People could not be loaded. Check that Brollo is running and try again.</p>
+} @else if (store.people().length > 0) {
+  <p>Give the same name to two groups to put them together.</p>
+  <ul>
+    @for (person of visible(); track person.id) {
+      <li>
+        <a
+          routerLink="/"
+          [queryParams]="{ person: person.id }"
+          [attr.aria-label]="'Show photos and videos of ' + (person.name ?? 'this person')"
+        >
+          <img [src]="faceUrl(person.coverFaceId)" alt="" loading="lazy" decoding="async" />
+        </a>
+        <app-person-name [person]="person" />
+        <span>{{ person.fileCount }} {{ person.fileCount === 1 ? 'file' : 'files' }}</span>
+      </li>
+    }
+  </ul>
+  @if (remaining() > 0) {
+    <button type="button" class="button more" (click)="showMore()">
+      Show more ({{ remaining() }})
+    </button>
+  }
+} @else if (!store.loading()) {
+  <p>Nobody found yet. People appear here when they are in more than one photo or video.</p>
+}

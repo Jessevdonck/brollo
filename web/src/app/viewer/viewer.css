@@ -1,0 +1,212 @@
+dialog {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--background);
+  color: var(--text);
+}
+
+dialog:focus {
+  outline: none;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: open var(--fast);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+.stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  padding: 24px 72px 0;
+}
+
+.stage > * {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: var(--radius);
+}
+
+video {
+  height: 100%;
+}
+
+footer {
+  position: relative;
+  padding: 16px 24px 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+footer p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  padding: 0;
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  transition: text-decoration-color var(--fast);
+}
+
+.name:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+.info {
+  flex: none;
+  padding: 4px;
+  border-radius: 50%;
+}
+
+.info svg {
+  display: block;
+  width: 20px;
+}
+
+.info:hover,
+.info[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.preview {
+  position: absolute;
+  bottom: calc(100% - 12px);
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: min(60ch, 100% - 32px);
+  padding: 12px 16px;
+  translate: -50%;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 25%);
+  color: var(--text);
+  text-align: start;
+  visibility: hidden;
+}
+
+.info:hover + .preview,
+.info:focus-visible + .preview {
+  visibility: visible;
+}
+
+footer .description {
+  max-width: 75ch;
+  margin: 6px auto 0;
+}
+
+ul {
+  display: flex;
+  justify-content: safe center;
+  align-items: start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 4px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+li button {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+li img {
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.quote {
+  display: -webkit-box;
+  width: 112px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.close,
+.previous,
+.next {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.close {
+  top: 16px;
+  right: 16px;
+}
+
+.previous,
+.next {
+  top: calc(50% - 22px);
+}
+
+.previous {
+  left: 16px;
+}
+
+.next {
+  right: 16px;
+}
+
+svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (width < 640px) {
+  .stage {
+    padding: 72px 12px 0;
+  }
+
+  .previous,
+  .next {
+    top: 16px;
+  }
+
+  .next {
+    right: auto;
+    left: 68px;
+  }
+}

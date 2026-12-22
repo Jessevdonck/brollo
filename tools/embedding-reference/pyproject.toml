@@ -1,0 +1,16 @@
+[project]
+name = "embedding-reference"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+    "onnx>=1.24.0",
+    "onnxruntime>=1.32.0",
+    "onnxscript>=0.7.2",
+    "pillow>=13.0.0",
+    "protobuf>=7.37.1",
+    "sentencepiece>=0.2.3",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
+    "transformers>=5.27.1",
+]

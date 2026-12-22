@@ -1,0 +1,43 @@
+@if (download()?.running) {
+  <progress
+    aria-label="Downloading"
+    [max]="download()!.total"
+    [value]="download()!.done"
+  ></progress>
+  <div class="row">
+    <p>
+      @if (store.unreachable()) {
+        Brollo is not running. Trying again…
+      } @else {
+        Downloaded {{ download()!.done | fileSize }} of {{ download()!.total | fileSize }}
+      }
+    </p>
+    <button type="button" class="button" (click)="stop()">Stop</button>
+  </div>
+} @else if (finishing()) {
+  <p role="status">Starting Brollo again…</p>
+} @else {
+  <form (submit)="submit($event)">
+    <ul>
+      @for (part of store.available(); track part.id) {
+        <li>
+          <label>
+            <input
+              type="checkbox"
+              [checked]="selected().has(part.id)"
+              [disabled]="part.isRequired"
+              (change)="toggle(part.id)"
+            />
+            <span class="title">{{ part.title }}</span>
+            <span class="size">{{ part.size | fileSize }}</span>
+            <span class="description">{{ part.description }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+    <button type="submit" class="button primary" [disabled]="selected().size === 0 || starting()">
+      Download {{ selected().size > 0 ? (remaining() | fileSize) : '' }}
+    </button>
+  </form>
+  <p role="alert">{{ problem() || download()?.error }}</p>
+}

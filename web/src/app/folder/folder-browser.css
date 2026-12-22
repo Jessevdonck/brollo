@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  margin-top: 12px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+ul {
+  height: 30vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: start;
+}
+
+button:hover {
+  background: var(--surface-strong);
+}
+
+button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.up {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.icon {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.empty,
+p {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}

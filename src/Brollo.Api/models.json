@@ -1,0 +1,126 @@
+[
+  {
+    "id": "search",
+    "title": "Search photos and videos",
+    "description": "Finds photos and videos by what they show.",
+    "isRequired": true,
+    "isSuggested": true,
+    "files": [
+      {
+        "name": "image-encoder.onnx",
+        "size": 372825842,
+        "sha256": "6701d9deaacdf1ea33308e1676747b505f3ccde1261f595a6a8bdeaf873f858d",
+        "url": "siglip2-base-patch16-224.image-encoder.onnx"
+      },
+      {
+        "name": "text-encoder.onnx",
+        "size": 1130509262,
+        "sha256": "bb8e20760bee68f0b17eef441ba4492443897901ece7659921112d7c59943dd9",
+        "url": "siglip2-base-patch16-224.text-encoder.onnx"
+      },
+      {
+        "name": "tokenizer.model",
+        "size": 4241003,
+        "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2",
+        "url": "siglip2-base-patch16-224.tokenizer.model"
+      }
+    ]
+  },
+  {
+    "id": "places",
+    "title": "Places",
+    "description": "Finds photos and videos by city, region or country.",
+    "isRequired": false,
+    "isSuggested": true,
+    "files": [
+      {
+        "name": "cities1000.txt",
+        "size": 32154694,
+        "sha256": "f1272a34fdc6112fc0a590d7491223415dadff5415705b2b2b481f2daa47978a",
+        "url": "places.cities1000.txt"
+      },
+      {
+        "name": "admin1CodesASCII.txt",
+        "size": 149456,
+        "sha256": "f8f097f17c62ce2d751a235be3cae5ca5d099c5794d8eab3afb0385f08f05813",
+        "url": "places.admin1CodesASCII.txt"
+      },
+      {
+        "name": "countryInfo.txt",
+        "size": 32112,
+        "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+        "url": "places.countryInfo.txt"
+      }
+    ]
+  },
+  {
+    "id": "dutch",
+    "title": "Search in Dutch",
+    "description": "Translates Dutch searches on this computer.",
+    "isRequired": false,
+    "isSuggested": true,
+    "files": [
+      {
+        "name": "encoder.onnx",
+        "size": 53969261,
+        "sha256": "abef90590fc59380ab6facce0ed6842555ac01e4ef0ef07b528bf5346325ea19",
+        "url": "translation-nl-en.encoder.onnx"
+      },
+      {
+        "name": "decoder.onnx",
+        "size": 95701880,
+        "sha256": "19dbdb666b46321ade4ff90cdddd901a8c1ab70503038317c233503f8fd9773d",
+        "url": "translation-nl-en.decoder.onnx"
+      },
+      {
+        "name": "source.spm",
+        "size": 813866,
+        "sha256": "f538d23d4b30641cd97c608d2a83890d503aa1286a5560f19ef949404a786e94",
+        "url": "translation-nl-en.source.spm"
+      },
+      {
+        "name": "vocab.json",
+        "size": 1660216,
+        "sha256": "52ef60fa185ed5a6a6e75a4ea45de99582f1c1493df1c072a784489697407b2b",
+        "url": "translation-nl-en.vocab.json"
+      }
+    ]
+  },
+  {
+    "id": "speech",
+    "title": "Speech in videos",
+    "description": "Finds what people say in videos. Very slow without a good graphics card.",
+    "isRequired": false,
+    "isSuggested": false,
+    "files": [
+      {
+        "name": "speech.bin",
+        "size": 574041195,
+        "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+        "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin"
+      }
+    ]
+  },
+  {
+    "id": "faces",
+    "title": "People",
+    "description": "Recognizes faces, so you can name people and find them. Everything stays on this computer.",
+    "isRequired": false,
+    "isSuggested": false,
+    "isHidden": true,
+    "files": [
+      {
+        "name": "face-detector-full-range.onnx",
+        "size": 2070064,
+        "sha256": "ce6442dc2386820826bf4fa724a0cd5e77e29fb0c083138a9b6d68f233fb1b7b",
+        "url": "faces.face-detector-full-range.onnx"
+      },
+      {
+        "name": "face-encoder.onnx",
+        "size": 260694151,
+        "sha256": "a7933ea5330113b01c9b60351d8f4c33003f145d8470ac5f0e52ee2effe25c60",
+        "url": "https://huggingface.co/fal/AuraFace-v1/resolve/af6d057c9b0ec4071d4c49c80e3539258798b609/glintr100.onnx"
+      }
+    ]
+  }
+]

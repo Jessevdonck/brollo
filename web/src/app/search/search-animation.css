@@ -1,0 +1,63 @@
+/* Fast searches finish before this becomes visible. */
+:host {
+  position: relative;
+  display: block;
+  animation: appear 250ms 200ms both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+li {
+  border-radius: 5px;
+  background: var(--surface);
+  transition: background 1.4s ease-out;
+}
+
+/* Lights up right away and fades slowly, which leaves a trail. */
+.seen {
+  background: var(--highlight);
+  transition: background 200ms 200ms;
+}
+
+/* The four corners of a viewfinder. */
+.finder {
+  --line: 3px;
+  --corner: 18px;
+  --ink: linear-gradient(var(--text) 0 0);
+  position: absolute;
+  top: 0;
+  left: 0;
+  background:
+    var(--ink) 0 0 / var(--corner) var(--line),
+    var(--ink) 0 0 / var(--line) var(--corner),
+    var(--ink) 100% 0 / var(--corner) var(--line),
+    var(--ink) 100% 0 / var(--line) var(--corner),
+    var(--ink) 0 100% / var(--corner) var(--line),
+    var(--ink) 0 100% / var(--line) var(--corner),
+    var(--ink) 100% 100% / var(--corner) var(--line),
+    var(--ink) 100% 100% / var(--line) var(--corner);
+  background-repeat: no-repeat;
+  transition:
+    translate 420ms cubic-bezier(0.3, 1.25, 0.5, 1),
+    width 420ms cubic-bezier(0.3, 1.25, 0.5, 1),
+    height 420ms cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+/* Without movement: the viewfinder jumps instead of gliding, and only the light still fades. */
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: appear 1ms 200ms both !important;
+  }
+
+  li {
+    transition: background 1.4s ease-out !important;
+  }
+
+  .seen {
+    transition: background 200ms !important;
+  }
+}

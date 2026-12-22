@@ -1,0 +1,30 @@
+@if (listing(); as listing) {
+  @if (listing.folder; as folder) {
+    <button type="button" class="up" (click)="show(listing.parent)">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+      <span>
+        <span class="visually-hidden">Back from</span>
+        {{ folder | folderName }}
+      </span>
+    </button>
+  }
+  <ul aria-label="Folders">
+    @for (folder of listing.subfolders; track folder) {
+      <li>
+        <button type="button" [title]="folder" (click)="show(folder)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3.5 18V6.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18Z"
+            />
+          </svg>
+          <span>{{ folder | folderName }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">No folders in here.</li>
+    }
+  </ul>
+}
+@if (problem(); as problem) {
+  <p role="alert">{{ problem }}</p>
+}

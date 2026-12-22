@@ -1,0 +1,70 @@
+<h1 class="visually-hidden">Brollo</h1>
+
+<header>
+  <div class="bar">
+    <div class="search">
+      <app-search-bar [query]="query()" (searched)="search($event)" />
+      @if (models.canFindPeople()) {
+        <app-people-filter [personId]="personId()" (changed)="setPerson($event)" />
+      }
+      <app-date-filter [from]="period().from" [to]="period().to" (changed)="setPeriod($event)" />
+      <app-place-filter [place]="place()" (changed)="setPlace($event)" />
+    </div>
+    <div class="tools">
+      <app-kind-filter [kind]="kind()" (changed)="setKind($event)" />
+      <app-size-slider />
+      <app-folder-button />
+      <app-scan-status />
+      <app-theme-toggle />
+    </div>
+  </div>
+  @if (literal()) {
+    <p class="note">
+      Searching for the words only.
+      <button type="button" class="link" (click)="setLiteral(false)">Look for the person</button>
+    </p>
+  } @else if (recognized(); as names) {
+    <p class="note">
+      Recognized {{ names }}.
+      <button type="button" class="link" (click)="setLiteral(true)">
+        Search for the words instead
+      </button>
+    </p>
+  }
+</header>
+
+<main [attr.aria-busy]="results.first.isLoading()">
+  @if (results.first.status() === 'loading') {
+    <app-search-animation />
+  } @else if (results.first.error()) {
+    <p role="alert">The search did not work. Check that Brollo is running and try again.</p>
+  } @else if (results.first.hasValue()) {
+    @if (results.all().length > 0) {
+      <app-result-grid [results]="results.all()" (opened)="open($event)" />
+      @if (results.failed()) {
+        <p class="more" role="alert">
+          The rest could not be loaded.
+          <button type="button" class="link" (click)="loadMore()">Try again</button>
+        </p>
+      } @else if (results.hasMore()) {
+        <p class="more" [appScrollEnd]="results.all().length" (reached)="loadMore()">
+          Loading more…
+        </p>
+      }
+    } @else if (scanning()) {
+      <p role="status">Nothing found yet. Some files still have to be analyzed.</p>
+    } @else {
+      <p role="status">
+        @if (query()) {
+          Nothing found for “{{ query() }}”. Try describing it in other words.
+        } @else {
+          There are no photos or videos that match.
+        }
+      </p>
+    }
+  }
+</main>
+
+@if (opened() !== null) {
+  <app-viewer [results]="openedResults()" [index]="opened()" (indexChange)="show($event)" />
+}

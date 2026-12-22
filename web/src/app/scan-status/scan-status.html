@@ -1,0 +1,37 @@
+@if (monitor.unreachable()) {
+  <p role="status">Brollo is not running. Trying again…</p>
+} @else if (monitor.status(); as status) {
+  <p role="status" [class.visually-hidden]="!status.running && !status.error">
+    @if (status.running) {
+      @if (status.analysis === 'details') {
+        Read the date of {{ status.done | number }} of {{ status.total | number }} files
+      } @else if (status.analysis === 'speech') {
+        Listened to {{ status.done | number }} of {{ status.total | number }} videos
+      } @else if (status.analysis === 'faces') {
+        Looked for people in {{ status.done | number }} of {{ status.total | number }} files
+      } @else if (status.analysis === 'descriptions') {
+        Described {{ status.done | number }} of {{ status.total | number }} videos
+      } @else if (status.total > 0) {
+        Analyzing {{ status.done | number }} of {{ status.total | number }}
+      } @else {
+        Looking for new files…
+      }
+    } @else {
+      {{ status.error ?? summary() }}
+    }
+  </p>
+  <button
+    type="button"
+    class="icon-button"
+    aria-label="Look for new files"
+    [class.running]="status.running"
+    [disabled]="status.running"
+    [title]="status.running ? 'Looking for new files' : hint()"
+    (click)="monitor.startScan()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9" />
+      <path d="M18 3v4.2h-4.2M6 21v-4.2h4.2" />
+    </svg>
+  </button>
+}

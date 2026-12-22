@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+p {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+p:empty {
+  display: none;
+}
+
+h3 {
+  margin: 20px 0 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+ul {
+  max-height: 30vh;
+  margin: 0 -10px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+li button {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: start;
+}
+
+li span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+li button:hover {
+  background: var(--surface);
+}
