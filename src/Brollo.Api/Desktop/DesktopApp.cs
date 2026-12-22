@@ -16,6 +16,7 @@ public static partial class DesktopApp
     {
         var options = BrolloApp.ReadOptions(settings);
         var address = settings["Urls"]!.Split(';')[0];
+        Action openPage = options.OpensPage ? () => OpenPage(address) : () => { };
         var logPath = Path.Combine(options.ResolvedDataFolder, "log.txt");
         try
         {
@@ -24,7 +25,7 @@ public static partial class DesktopApp
             // Brollo can also run without this instance, such as from the project folder.
             if (instance is null || await IsRunningAt(address))
             {
-                OpenPage(address);
+                openPage();
                 return;
             }
 
@@ -36,7 +37,7 @@ public static partial class DesktopApp
                 ? new TrayIcon(() => OpenPage(address), quit.Cancel)
                 : null;
             var app = run(log, quit.Token);
-            await OpenPageWhenReady(address, app);
+            await OpenPageWhenReady(address, openPage, app);
             await app;
             updater.InstallAfterExit();
         }
@@ -49,13 +50,13 @@ public static partial class DesktopApp
     public static bool Ask(string question) =>
         OperatingSystem.IsWindows() && MessageBox(0, question, "Brollo", QuestionWithNoAsDefault) == Yes;
 
-    private static async Task OpenPageWhenReady(string address, Task app)
+    private static async Task OpenPageWhenReady(string address, Action openPage, Task app)
     {
         while (!app.IsCompleted)
         {
             if (await IsRunningAt(address))
             {
-                OpenPage(address);
+                openPage();
                 return;
             }
 

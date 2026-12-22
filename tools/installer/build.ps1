@@ -104,7 +104,11 @@ try {
         '--packVersion', $Version, '--packDir', $app, '--runtime', 'win-x64', '--mainExe', 'Brollo.Api.exe',
         '--icon', (Join-Path $PSScriptRoot 'brollo.ico'), '--framework', 'vcredist143-x64',
         '--outputDir', $output, '--noPortable')
-    Move-Item (Join-Path $output 'BrolloApp-win-Setup.exe') (Join-Path $output 'Brollo-Setup.exe') -Force
+
+    # The website uses the name with the version. The other name gives a link that always has the latest version.
+    $setup = Join-Path $output 'Brollo-Setup.exe'
+    Move-Item (Join-Path $output 'BrolloApp-win-Setup.exe') $setup -Force
+    Copy-Item $setup (Join-Path $output "Brollo-Setup-$Version.exe")
 }
 finally {
     Pop-Location
