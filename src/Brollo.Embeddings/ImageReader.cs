@@ -5,6 +5,13 @@ namespace Brollo.Embeddings;
 // Reports every broken image as InvalidDataException, so one file never stops a whole scan.
 public static class ImageReader
 {
+    // A drawing such as SVG can name other files, also on another computer, and gets them while it is read.
+    private static readonly HashSet<MagickFormat> PhotoFormats =
+    [
+        MagickFormat.Jpeg, MagickFormat.Png, MagickFormat.WebP, MagickFormat.Heic, MagickFormat.Avif, MagickFormat.Gif,
+        MagickFormat.Bmp, MagickFormat.Tiff, MagickFormat.Jxl, MagickFormat.Jp2, MagickFormat.Psd,
+    ];
+
     public static T Read<T>(Stream stream, Func<MagickImage, T> use) =>
         Use(stream, image => image.Read(stream), use);
 
@@ -18,6 +25,11 @@ public static class ImageReader
         if (stream.Length == 0)
         {
             throw new InvalidDataException("The file is empty.");
+        }
+
+        if (!IsPhoto(stream))
+        {
+            throw new InvalidDataException("The file is not a photo.");
         }
 
         try
@@ -36,5 +48,13 @@ public static class ImageReader
         {
             throw new InvalidDataException(exception.Message, exception);
         }
+    }
+
+    private static bool IsPhoto(Stream stream)
+    {
+        var start = new byte[64];
+        var length = stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+        stream.Position = 0;
+        return MagickFormatInfo.Create(start[..length]) is { } info && PhotoFormats.Contains(info.Format);
     }
 }
