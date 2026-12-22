@@ -20,12 +20,14 @@ public sealed partial class MediaAnalyses(
     IAudioReader audioReader,
     IVideoStillReader stillReader,
     IOptions<LibraryOptions> options,
-    ILogger<MediaAnalyses> logger)
+    ILogger<MediaAnalyses> logger) : IDisposable
 {
     private const string FaceModel = "blazeface-full-range-auraface-v1";
 
     // On a slow computer, one answer can take minutes.
     private static readonly TimeSpan DescriptionTimeout = TimeSpan.FromMinutes(15);
+
+    private OllamaServer? _ollama;
 
     // The fastest ones go first.
     public IReadOnlyList<IMediaAnalysis> Create() =>
@@ -36,6 +38,8 @@ public sealed partial class MediaAnalyses(
             CreateSpeechAnalysis(),
             CreateDescriptionAnalysis(),
         }.OfType<IMediaAnalysis>()];
+
+    public void Dispose() => _ollama?.Dispose();
 
     private PlaceNaming? CreatePlaceNaming()
     {
@@ -91,7 +95,9 @@ public sealed partial class MediaAnalyses(
             BaseAddress = new Uri(options.Value.OllamaUrl),
             Timeout = DescriptionTimeout,
         };
-        return new DescriptionAnalysis(index, descriptions, stillReader, model, new OllamaDescriber(client, model));
+        _ollama = new OllamaServer(client, () => OllamaServer.StartInstalled(client.BaseAddress));
+        var describer = new OllamaDescriber(client, _ollama, model);
+        return new DescriptionAnalysis(index, descriptions, stillReader, model, describer);
     }
 
     [LoggerMessage(LogLevel.Warning, "{Subject} can't be searched, because files are missing at {Path}. See docs/optional-features.md.")]

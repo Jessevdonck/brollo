@@ -73,6 +73,10 @@ Install [Ollama](https://ollama.com) (MIT) and download
 ollama pull qwen3-vl:4b
 ```
 
+On Windows, Ollama does not have to run already. Brollo starts it when there is a video to describe, and stops it again
+when you quit Brollo. An Ollama that already ran keeps running. If you chose another folder for the models in the
+settings of Ollama, start Ollama yourself or set `OLLAMA_MODELS` to that folder.
+
 It works best with 6 GB of video memory. With less, Ollama does a part of the work on the CPU, which is slower. A smaller
 model for those computers is `qwen3-vl:2b-instruct` (1.9 GB, Apache 2.0). It needs about 3.5 GB of video memory and is
 faster, but it makes more mistakes, such as describing a person who is not there. Do not use `qwen3-vl:2b`, which often
