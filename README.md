@@ -1,13 +1,27 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo-light.svg" alt="" width="112">
+</picture>
+
 # Brollo
 
-Search your own photos and videos by typing what you remember, such as "hiking in the forest". Everything runs on your
-own computer.
+Find any moment in your own photos and videos by typing what you remember, all on your own computer.
+
+[![Website](https://img.shields.io/badge/website-brollo.jessevdonck.com-6e6e73?labelColor=2c2c2e)](https://brollo.jessevdonck.com)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Jessevdonck/brollo/tests.yml?branch=main&label=tests&labelColor=2c2c2e)](https://github.com/Jessevdonck/brollo/actions/workflows/tests.yml?query=branch%3Amain)
+[![Release](https://img.shields.io/github/v/release/Jessevdonck/brollo?label=release&labelColor=2c2c2e&color=6e6e73)](https://github.com/Jessevdonck/brollo/releases/latest)
+[![License](https://img.shields.io/github/license/Jessevdonck/brollo?label=license&labelColor=2c2c2e&color=6e6e73)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows-6e6e73?labelColor=2c2c2e)
 
 [![Download for Windows](docs/download.svg)](../../releases/latest)
 
 ![The search bar above a grid of photos](docs/screenshots/library.jpg)
 
-- Finds photos, and the exact moment in videos, by what they show
+</div>
+
+- Finds photos, and the exact moment in videos, by what they show, such as "hiking in the forest"
 - Filters by date, and by photo or video
 - Never changes your files
 
