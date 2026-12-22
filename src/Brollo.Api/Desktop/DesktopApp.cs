@@ -1,17 +1,18 @@
 using System.Diagnostics;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace Brollo.Api.Desktop;
 
-// Replaces the console window: the page shows that Brollo runs, and a message shows why it could not start.
+// Replaces the console window: an icon next to the clock shows that Brollo runs, and a message why it could not start.
 public static partial class DesktopApp
 {
     private const uint ErrorIcon = 0x10;
     private const uint QuestionWithNoAsDefault = 0x4 | 0x20 | 0x100;
     private const int Yes = 6;
 
-    public static async Task Run(IConfiguration settings, Func<ILoggerProvider, Task> run)
+    public static async Task Run(IConfiguration settings, Func<ILoggerProvider, CancellationToken, Task> run)
     {
         var options = BrolloApp.ReadOptions(settings);
         var address = settings["Urls"]!.Split(';')[0];
@@ -29,8 +30,12 @@ public static partial class DesktopApp
 
             using var log = new LogFile(logPath);
             var updater = new AppUpdater(options.UpdateUrl, log.CreateLogger(nameof(AppUpdater)));
-            _ = updater.Download();
-            var app = run(log);
+            _ = updater.KeepDownloading();
+            using var quit = new CancellationTokenSource();
+            using var icon = OperatingSystem.IsWindows()
+                ? new TrayIcon(() => OpenPage(address), quit.Cancel)
+                : null;
+            var app = run(log, quit.Token);
             await OpenPageWhenReady(address, app);
             await app;
             updater.InstallAfterExit();
@@ -65,6 +70,13 @@ public static partial class DesktopApp
 
     private static async Task<bool> IsRunningAt(string address)
     {
+        // Windows takes seconds to report that nothing answers at an address.
+        var port = new Uri(address).Port;
+        if (!IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(listener => listener.Port == port))
+        {
+            return false;
+        }
+
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };

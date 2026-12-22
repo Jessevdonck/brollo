@@ -7,7 +7,7 @@ import { FolderForm } from './folder-form';
 const LIBRARY = { folder: 'C:\\a', knownFolders: ['C:\\a', 'C:\\trips\\b'] };
 
 describe('FolderForm', () => {
-  async function show() {
+  async function show(canPickFolder = false) {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -23,7 +23,7 @@ describe('FolderForm', () => {
     const fixture = TestBed.createComponent(FolderForm);
     const http = TestBed.inject(HttpTestingController);
     TestBed.tick();
-    http.expectOne('/api/library').flush(LIBRARY);
+    http.expectOne('/api/library').flush({ ...LIBRARY, canPickFolder });
     await fixture.whenStable();
     return { fixture, http, assign, page: fixture.nativeElement as HTMLElement };
   }
@@ -44,6 +44,42 @@ describe('FolderForm', () => {
     expect(assign).not.toHaveBeenCalled();
     last.flush({ ...LIBRARY, folder: 'C:\\trips\\b' });
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('/'));
+  });
+
+  it('opens the folder that was chosen in the window of Windows', async () => {
+    const { fixture, http, page } = await show(true);
+    const browse = page.querySelector<HTMLButtonElement>('button[type=button]')!;
+    const pick = () => http.expectOne(({ url }) => url === '/api/folders/pick');
+
+    browse.click();
+    fixture.detectChanges();
+    expect(browse.disabled).toBe(true);
+    const request = pick();
+    expect(request.request.params.get('start')).toBe('C:\\a');
+    request.flush({ folder: null });
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(browse.disabled).toBe(false);
+    });
+
+    browse.click();
+    pick().flush({ folder: 'D:\\photos' });
+    const open = await vi.waitFor(() => http.expectOne({ method: 'PUT', url: '/api/library' }));
+    expect(open.request.body).toEqual({ folder: 'D:\\photos' });
+  });
+
+  it('lists the folders on the page when there is no window', async () => {
+    const { fixture, http, page } = await show(true);
+
+    page.querySelector<HTMLElement>('button[type=button]')!.click();
+    http
+      .expectOne(({ url }) => url === '/api/folders/pick')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(page.querySelector('app-folder-browser')).not.toBeNull();
+    });
   });
 
   it('stops waiting when Brollo does not come back', async () => {

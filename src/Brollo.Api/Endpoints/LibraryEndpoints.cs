@@ -11,17 +11,23 @@ internal static class LibraryEndpoints
         api.MapGet("/library", GetLibrary);
         api.MapPut("/library", OpenFolder).AddEndpointFilter<LocalOnlyFilter>();
         api.MapGet("/folders", ListFolders).AddEndpointFilter<LocalOnlyFilter>();
+        api.MapPost("/folders/pick", PickFolder).AddEndpointFilter<LocalOnlyFilter>();
     }
 
-    private static LibraryInfo GetLibrary(FolderList folders, IOptions<LibraryOptions> options) =>
+    private static LibraryInfo GetLibrary(
+        FolderList folders, IFolderPicker picker, IOptions<LibraryOptions> options) =>
         new(
             options.Value.HasFolder ? FolderList.Normalize(options.Value.MediaFolder) : null,
-            [.. folders.GetAll().Select(known => known.Path)]);
+            [.. folders.GetAll().Select(known => known.Path)],
+            picker.IsAvailable);
 
     private static Results<Ok<FolderListing>, ValidationProblem> ListFolders(FolderBrowser browser, string? path) =>
         path is not null && FolderChecker.FindReadProblem(path) is { } problem
             ? Validation.Problem(nameof(path), problem)
             : TypedResults.Ok(browser.List(path));
+
+    private static async Task<Results<Ok<FolderChoice>, NotFound>> PickFolder(IFolderPicker picker, string? start) =>
+        picker.IsAvailable ? TypedResults.Ok(new FolderChoice(await picker.Pick(start))) : TypedResults.NotFound();
 
     private static Results<Ok, Accepted, ValidationProblem> OpenFolder(
         FolderChoice choice, FolderChecker checker, IOptions<LibraryOptions> options, IAppRestart restart)
@@ -42,7 +48,7 @@ internal static class LibraryEndpoints
         return TypedResults.Accepted("/api/library");
     }
 
-    private sealed record LibraryInfo(string? Folder, IReadOnlyList<string> KnownFolders);
+    private sealed record LibraryInfo(string? Folder, IReadOnlyList<string> KnownFolders, bool CanPickFolder);
 
     private sealed record FolderChoice(string? Folder);
 }

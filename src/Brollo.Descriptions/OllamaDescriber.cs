@@ -16,6 +16,9 @@ public sealed class OllamaDescriber(HttpClient client, string model) : IVideoDes
         new(Temperature: 0, ContextTokens: 16384, MaxAnswerTokens: 8000),
     ];
 
+    // Ollama first finishes what it is busy with, and Brollo can't stop before this is done.
+    private static readonly TimeSpan UnloadTimeout = TimeSpan.FromSeconds(3);
+
     private readonly OllamaClient _ollama = new(client, model);
     private ModelDetails? _details;
 
@@ -26,11 +29,13 @@ public sealed class OllamaDescriber(HttpClient client, string model) : IVideoDes
     {
         // The user can install another version of the model before the next scan.
         _details = null;
+        using var timeout = new CancellationTokenSource(UnloadTimeout);
         try
         {
-            _ollama.ChatAsync(new ChatRequest(model, [], null, 0), default).GetAwaiter().GetResult();
+            _ollama.ChatAsync(new ChatRequest(model, [], null, 0), timeout.Token).GetAwaiter().GetResult();
         }
-        catch (Exception exception) when (exception is DescriberUnavailableException or IOException)
+        catch (Exception exception) when (exception
+            is DescriberUnavailableException or IOException or OperationCanceledException)
         {
             // Without Ollama or the model, there is nothing to free.
         }

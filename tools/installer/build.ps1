@@ -39,8 +39,6 @@ function Get-PackageFolder([string]$Name) {
 }
 
 Remove-Item $app -Recurse -Force -ErrorAction SilentlyContinue
-Invoke-Tool npm @('ci', '--prefix', (Join-Path $root 'web'), '--no-audit', '--no-fund')
-Invoke-Tool npm @('run', 'build', '--prefix', (Join-Path $root 'web'))
 Invoke-Tool dotnet @(
     'publish', $project, '--configuration', 'Release', '--runtime', 'win-x64', '--self-contained',
     '--output', $app, '-p:IsDesktopApp=true', "-p:Version=$Version", '-p:DebugType=none')

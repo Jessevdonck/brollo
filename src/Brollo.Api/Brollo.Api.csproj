@@ -2,13 +2,13 @@
 
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>..\..\tools\installer\brollo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!-- For the installer: an app without a console window. -->
   <PropertyGroup Condition="'$(IsDesktopApp)' == 'true'">
     <OutputType>WinExe</OutputType>
     <AssemblyTitle>Brollo</AssemblyTitle>
-    <ApplicationIcon>..\..\tools\installer\brollo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,5 +22,32 @@
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
+
+  <!-- Builds the page when it is not there yet, or when its code has changed. -->
+  <PropertyGroup>
+    <WebFolder>$(MSBuildProjectDirectory)\..\..\web\</WebFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <WebFile Include="$(WebFolder)src\**;$(WebFolder)public\**;$(WebFolder)*.json" />
+  </ItemGroup>
+
+  <Target Name="InstallWebPackages" Inputs="$(WebFolder)package-lock.json" Outputs="$(WebFolder)node_modules\.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(WebFolder)" />
+    <Touch Files="$(WebFolder)node_modules\.package-lock.json" />
+  </Target>
+
+  <Target Name="BuildPage" BeforeTargets="BeforeBuild" DependsOnTargets="InstallWebPackages" Inputs="@(WebFile)" Outputs="wwwroot\index.html">
+    <ItemGroup>
+      <FormerPageFile Include="wwwroot\**" />
+    </ItemGroup>
+    <Exec Command="npm run build" WorkingDirectory="$(WebFolder)" />
+
+    <!-- The files have other names now than when the build started. -->
+    <ItemGroup>
+      <Content Remove="@(FormerPageFile)" />
+      <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
 </Project>

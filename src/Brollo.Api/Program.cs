@@ -15,14 +15,14 @@ if (options.IsDesktopApp)
             .Run();
     }
 
-    await DesktopApp.Run(settings, log => Run(args, log));
+    await DesktopApp.Run(settings, (log, quit) => Run(args, log, quit));
 }
 else
 {
-    await Run(args, log: null);
+    await Run(args, log: null, quit: default);
 }
 
-static async Task Run(string[] args, ILoggerProvider? log)
+static async Task Run(string[] args, ILoggerProvider? log, CancellationToken quit)
 {
     string? folder = null;
     do
@@ -36,8 +36,8 @@ static async Task Run(string[] args, ILoggerProvider? log)
         await using var app = BrolloApp.Create(builder, folder);
         var restart = app.Services.GetRequiredService<IAppRestart>();
         await app.StartAsync();
-        await app.WaitForShutdownAsync();
+        await app.WaitForShutdownAsync(quit);
         folder = restart.Folder;
     }
-    while (folder is not null);
+    while (folder is not null && !quit.IsCancellationRequested);
 }
