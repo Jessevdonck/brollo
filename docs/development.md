@@ -7,6 +7,7 @@
 ```
 dotnet test
 npm test --prefix web
+node --test tools/extension/server.test.js
 ```
 
 In Windows PowerShell, type `npm.cmd` instead of `npm`. Tests that need a model are skipped when it is not in `models/`.
@@ -54,6 +55,7 @@ It hides files that score below 0.035, or below 60% of the best score. Add anoth
 | `web` | The search page, made with Angular |
 | `tools/desktop-shortcut` | Starts Brollo on Windows from a shortcut on the desktop |
 | `tools/embedding-reference` | The Python script that exports the model and the reference |
+| `tools/extension` | Connects a desktop app with an AI assistant to Brollo |
 
 ## Make the installer
 
@@ -72,3 +74,16 @@ the app looks there for updates. Put `LICENSE`, `THIRD-PARTY-NOTICES.md` and `li
 
 The app is installed in `%LocalAppData%\BrolloApp`. Its data stays in `%LocalAppData%\Brollo`, and removing the app
 asks whether that has to go too.
+
+## Make the extension
+
+This makes `artifacts/extension/Brollo.mcpb`:
+
+```
+powershell -ExecutionPolicy Bypass -File tools/extension/build.ps1
+```
+
+It passes everything on to the MCP server of Brollo and uses no packages. `tools.json` has the tools it shows while
+Brollo is not running. A test compares it with `MediaTools`.
+
+For a new version, raise `version` in `tools/extension/manifest.json`.

@@ -1,0 +1,47 @@
+{
+  "manifest_version": "0.3",
+  "name": "brollo",
+  "display_name": "Brollo",
+  "version": "1.0.0",
+  "description": "Search your own photos and videos by what they show and by what is said in them.",
+  "long_description": "Brollo has to be running on this computer. The assistant can search your library, read the details of a file and look at a small version of it. It cannot change anything.\n\nThis extension only connects to Brollo on this computer. If the model of the assistant runs in the cloud, the names, texts and images it asks for go to the company behind it.",
+  "author": {
+    "name": "Brollo",
+    "url": "https://github.com/Jessevdonck"
+  },
+  "homepage": "https://brollo.jessevdonck.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jessevdonck/brollo"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server.js"]
+    }
+  },
+  "tools": [
+    { "name": "search_media", "description": "Searches your photos and videos" },
+    { "name": "list_people", "description": "Lists the people you gave a name" },
+    {
+      "name": "list_places",
+      "description": "Lists the places where your photos and videos were made"
+    },
+    {
+      "name": "get_media",
+      "description": "Tells when and where a file was made and what is said in it"
+    },
+    {
+      "name": "view_media",
+      "description": "Shows a small version of a photo or a moment of a video"
+    }
+  ],
+  "compatibility": {
+    "platforms": ["win32"],
+    "runtimes": { "node": ">=18.0.0" }
+  }
+}

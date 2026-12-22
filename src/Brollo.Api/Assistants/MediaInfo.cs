@@ -6,7 +6,7 @@ public sealed record MediaInfo(
     long Id,
     string Path,
     string Kind,
-    DateTime? TakenAt,
+    [property: Description("In the local time of the camera.")] string? TakenAt,
     double? Latitude,
     double? Longitude,
     string? Place,

@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Brollo.Indexing;
 using ImageMagick;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +30,7 @@ public sealed class MediaToolsTests(ApiFactory factory) : IClassFixture<ApiFacto
         var view = await Call(assistant, "view_media", new() { ["id"] = id });
 
         Assert.Contains("wide.png", TextOf(found));
+        Assert.Contains("\"2024-07-31T20:00:00\"", TextOf(found));
         Assert.Contains("Welcome to the harbor", TextOf(info));
         Assert.Contains("51.05", TextOf(info));
         Assert.DoesNotContain("wide.png", TextOf(elsewhere));
@@ -80,6 +83,35 @@ public sealed class MediaToolsTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Contains("between 1 and 200", TextOf(tooMany));
         Assert.True(missing.IsError);
         Assert.Contains("12345", TextOf(missing));
+    }
+
+    [Fact]
+    public async Task A_date_is_not_described_as_one_with_a_time_zone()
+    {
+        await using var assistant = await Connect();
+
+        var tools = await assistant.ListToolsAsync(cancellationToken: Cancellation);
+
+        Assert.DoesNotContain("date-time", string.Concat(tools.Select(tool => tool.ReturnJsonSchema?.GetRawText())));
+    }
+
+    [Fact]
+    public async Task The_extension_knows_the_same_tools()
+    {
+        await using var assistant = await Connect();
+        var tools = await assistant.ListToolsAsync(cancellationToken: Cancellation);
+        var file = Path.Combine(SourceFolder(), "..", "..", "tools", "extension", "tools.json");
+        var bundled = JsonNode.Parse(await File.ReadAllTextAsync(file, Cancellation))!.AsArray();
+
+        Assert.Equal(tools.Count, bundled.Count);
+        Assert.All(tools, tool =>
+        {
+            var copy = bundled.Single(copy => copy!["name"]!.GetValue<string>() == tool.Name)!;
+            Assert.Equal(tool.Description, copy["description"]!.GetValue<string>());
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(tool.JsonSchema.GetRawText()), copy["inputSchema"]));
+        });
+
+        static string SourceFolder([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
     }
 
     private static string TextOf(CallToolResult result) =>
