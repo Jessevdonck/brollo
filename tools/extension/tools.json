@@ -1,0 +1,124 @@
+[
+  {
+    "name": "search_media",
+    "description": "Searches the user's own photos and videos by what they show and by what is said in them. Give a query,\nfilters, or both. Without a query, the newest files come first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "What to look for in plain English, such as \"hiking in the forest\". Can contain names from list_people.",
+          "type": ["string", "null"],
+          "default": null
+        },
+        "personIds": {
+          "description": "Only files with all these people. The ids come from list_people.",
+          "type": ["array", "null"],
+          "items": {
+            "type": "integer"
+          },
+          "default": null
+        },
+        "from": {
+          "description": "The first day, such as 2024-07-01.",
+          "type": ["string", "null"],
+          "default": null
+        },
+        "to": {
+          "description": "The last day, such as 2024-07-31.",
+          "type": ["string", "null"],
+          "default": null
+        },
+        "place": {
+          "description": "A city, region or country, such as \"Austria\". See list_places.",
+          "type": ["string", "null"],
+          "default": null
+        },
+        "limit": {
+          "description": "The most files to return, 200 at most.",
+          "type": "integer",
+          "default": 20
+        }
+      }
+    },
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "list_people",
+    "description": "Lists the people the user gave a name, with the number of photos and videos they are in.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "list_places",
+    "description": "Lists the countries, regions and cities where the user's photos and videos were made, the ones with the most\nfiles first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "description": "The most places to return, 200 at most.",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_media",
+    "description": "Tells when and where a photo or video was made, what happens in a video and what is said in it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The id from search_media.",
+          "type": "integer"
+        },
+        "fromSeconds": {
+          "description": "Leaves out the texts before this moment in a video.",
+          "type": "number",
+          "default": 0
+        }
+      },
+      "required": ["id"]
+    },
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "view_media",
+    "description": "Shows a small version of a photo, or one moment of a video.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The id from search_media.",
+          "type": "integer"
+        },
+        "seconds": {
+          "description": "The moment in a video, in seconds from the start.",
+          "type": "number",
+          "default": 0
+        }
+      },
+      "required": ["id"]
+    },
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  }
+]

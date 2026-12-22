@@ -41,9 +41,13 @@ others, such as search, give 404.
 
 ## Search with an AI assistant
 
-Brollo is also an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can search your library. Start the
-API and add this address to an assistant that supports MCP over HTTP: `http://localhost:5210/mcp`. Many of them read a
-file like this:
+Brollo is also an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can search your library.
+
+For a desktop app that installs MCP bundles, [make the extension](development.md#make-the-extension) and double-click
+`Brollo.mcpb`. It needs no settings, and only connects to `http://localhost:5210` on this computer.
+
+For other assistants, start the API and add this address to one that supports MCP over HTTP:
+`http://localhost:5210/mcp`. Many of them read a file like this:
 
 ```json
 {

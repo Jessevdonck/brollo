@@ -56,7 +56,7 @@ public sealed class MediaTools(
             result.FileId,
             result.Path,
             result.Kind.ToString(),
-            details.Find(result.FileId)?.TakenAt,
+            ToText(details.Find(result.FileId)?.TakenAt),
             [.. result.Moments.Select(moment => new FoundMoment(moment.Timestamp.TotalSeconds, moment.Text))]))];
     }
 
@@ -96,7 +96,7 @@ public sealed class MediaTools(
             id,
             file.Path,
             file.Kind.ToString(),
-            found?.TakenAt,
+            ToText(found?.TakenAt),
             found?.Position?.Latitude,
             found?.Position?.Longitude,
             place?.Place.Labels[0],
@@ -133,6 +133,9 @@ public sealed class MediaTools(
             throw new McpException("This file can't be read.");
         }
     }
+
+    // As a real date, it would need a time zone, and photos don't have one.
+    private static string? ToText(DateTime? takenAt) => takenAt?.ToString("s", CultureInfo.InvariantCulture);
 
     private static DateOnly? ToDay(string? text)
     {
