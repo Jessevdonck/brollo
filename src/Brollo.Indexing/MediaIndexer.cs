@@ -30,7 +30,7 @@ public sealed class MediaIndexer(
 
         // When most files are gone or different, this is probably another drive with the same letter.
         var lost = removed.Length + changed.Count(file => known.ContainsKey(file.Path));
-        if (lost * 2 > known.Count && index.BackUpNames() is { } backup)
+        if (IsMost(lost) && index.BackUpNames() is { } backup)
         {
             _logger.LogWarning(
                 "{Lost} of the {Known} files are gone or different. A copy of the index with the names of people is at {Backup}",
@@ -48,12 +48,19 @@ public sealed class MediaIndexer(
             onProgress?.Invoke(done, changed.Length);
         }
 
+        if (!IsMost(skipped.Count(file => known.ContainsKey(file.Path))))
+        {
+            index.FinishReplacingFiles();
+        }
+
         return new IndexingResult(
             changed.Length - skipped.Count,
             files.Length - changed.Length,
             removed.Length,
             skipped,
             scan.UnreadableFolders);
+
+        bool IsMost(int count) => count * 2 > known.Count;
     }
 
     // Only opens new and changed files, because opening every file makes the scan of a large folder slow.

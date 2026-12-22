@@ -1,8 +1,10 @@
+import { SearchResult } from './library.models';
+
 export type ThumbnailSize = 'Small' | 'Large';
 
-// Without the version, browsers can still have the wrong file of an older Brollo under this address.
-export function contentUrl(fileId: number): string {
-  return `/api/files/${fileId}/content?v=2`;
+// A changed video needs another address, because Chrome can play the old one without asking.
+export function contentUrl({ fileId, version }: SearchResult): string {
+  return `/api/files/${fileId}/content?v=${version ?? ''}`;
 }
 
 export function showUrl(fileId: number): string {

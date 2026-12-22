@@ -34,7 +34,7 @@ export class Viewer {
 
   protected readonly result = computed(() => this.results()[this.index() ?? 0]);
   protected readonly name = computed(() => this.result().path.split('/').at(-1));
-  protected readonly content = computed(() => contentUrl(this.result().fileId));
+  protected readonly content = computed(() => contentUrl(this.result()));
   protected readonly start = computed(() => this.result().moments[0]?.timestamp ?? 0);
 
   private readonly descriptions = httpResource<Description[]>(() =>

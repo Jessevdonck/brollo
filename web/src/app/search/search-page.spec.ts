@@ -14,12 +14,14 @@ const PHOTO: SearchResult = {
   path: 'trip/a.jpg',
   kind: 'Photo',
   moments: [],
+  version: 'a1',
 };
 const VIDEO: SearchResult = {
   fileId: 2,
   path: 'trip/b.mp4',
   kind: 'Video',
   moments: [{ timestamp: 75, text: null }],
+  version: 'b1',
 };
 
 const ANNA: Person = { id: 3, name: 'Anna', fileCount: 2, coverFaceId: 12 };

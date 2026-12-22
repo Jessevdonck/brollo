@@ -5,7 +5,7 @@ import { SearchResult } from '../library/library.models';
 import { Viewer } from './viewer';
 
 const RESULTS: SearchResult[] = [
-  { fileId: 1, path: 'trip/a.jpg', kind: 'Photo', moments: [] },
+  { fileId: 1, path: 'trip/a.jpg', kind: 'Photo', moments: [], version: 'a1' },
   {
     fileId: 2,
     path: 'trip/b.mp4',
@@ -14,6 +14,7 @@ const RESULTS: SearchResult[] = [
       { timestamp: 40, text: null },
       { timestamp: 10, text: null },
     ],
+    version: 'b1',
   },
 ];
 
@@ -76,7 +77,7 @@ describe('Viewer', () => {
     const { element } = await open(1);
 
     expect(element.querySelector('video')?.getAttribute('src')).toBe(
-      '/api/files/2/content?v=2#t=40',
+      '/api/files/2/content?v=b1#t=40',
     );
     const labels = [...element.querySelectorAll('li')].map((item) => item.textContent?.trim());
     expect(labels).toEqual(['0:10', '0:40']);
