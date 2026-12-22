@@ -1,5 +1,5 @@
 using System.Data.Common;
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
 using Microsoft.Extensions.Options;
 
 namespace Brollo.Api.Folders;

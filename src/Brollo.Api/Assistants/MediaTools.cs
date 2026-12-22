@@ -1,7 +1,11 @@
 using System.ComponentModel;
 using System.Globalization;
 using Brollo.Api.Thumbnails;
-using Brollo.Indexing;
+using Brollo.Indexing.Details;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.People;
+using Brollo.Indexing.Places;
+using Brollo.Indexing.Texts;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;

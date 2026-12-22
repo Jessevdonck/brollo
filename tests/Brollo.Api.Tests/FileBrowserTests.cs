@@ -1,4 +1,5 @@
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.People;
 
 namespace Brollo.Api.Tests;
 

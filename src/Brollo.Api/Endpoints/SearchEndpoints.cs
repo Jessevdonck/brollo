@@ -1,4 +1,4 @@
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
 using Brollo.Search;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;

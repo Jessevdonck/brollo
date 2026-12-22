@@ -1,5 +1,5 @@
 using Brollo.Api.Thumbnails;
-using Brollo.Indexing;
+using Brollo.Indexing.People;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Brollo.Api.Endpoints;

@@ -1,4 +1,4 @@
-using Brollo.Indexing;
+using Brollo.Indexing.Scanning;
 using Brollo.Search;
 
 namespace Brollo.Cli;

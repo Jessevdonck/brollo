@@ -1,4 +1,4 @@
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
 
 namespace Brollo.Search.Tests;
 

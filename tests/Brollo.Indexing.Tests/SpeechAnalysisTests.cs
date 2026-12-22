@@ -1,3 +1,7 @@
+using Brollo.Indexing.Analyses;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Scanning;
+using Brollo.Indexing.Texts;
 using Brollo.Speech;
 using Brollo.Video;
 

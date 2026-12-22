@@ -1,3 +1,7 @@
+using Brollo.Indexing.Analyses;
+using Brollo.Indexing.Details;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Scanning;
 using Brollo.Video;
 using ImageMagick;
 

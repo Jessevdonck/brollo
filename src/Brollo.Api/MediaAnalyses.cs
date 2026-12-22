@@ -1,6 +1,11 @@
 using Brollo.Descriptions;
 using Brollo.Faces;
-using Brollo.Indexing;
+using Brollo.Indexing.Analyses;
+using Brollo.Indexing.Details;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.People;
+using Brollo.Indexing.Places;
+using Brollo.Indexing.Texts;
 using Brollo.Places;
 using Brollo.Speech;
 using Brollo.Video;

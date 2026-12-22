@@ -60,6 +60,28 @@ It hides files that score below 0.035, or below 60% of the best score. Add anoth
 | `tools/embedding-reference` | The Python script that exports the model and the reference |
 | `tools/extension` | Connects a desktop app with an AI assistant to Brollo |
 
+`src/Brollo.Indexing` has a folder for each function:
+
+| Folder | Content |
+| --- | --- |
+| `Database` | The SQLite file, its updates and its copies |
+| `Media` | The photos and videos in the index, with their frames |
+| `Scanning` | Finds new, changed, moved and removed files and makes them searchable |
+| `Analyses` | Runs the analyses that come after a scan |
+| `Details` | When and where a file was made |
+| `People` | Faces, and the people they belong to |
+| `Places` | The names of places, and estimates for files without a position |
+| `Texts` | Speech and descriptions of videos |
+
+Rules for new code:
+
+- Projects depend on each other in one direction. `Brollo.Faces`, `Brollo.Video`, `Brollo.Speech` and the other basic
+  projects never use `Brollo.Indexing` or `Brollo.Api`.
+- Only make a new project for a technique that stands on its own, with its own packages or models. Otherwise a folder is
+  enough.
+- Give a folder the name of a function, not a collection such as `Helpers`, `Services` or `Utils`.
+- A namespace has the same name as its folder.
+
 ## Make the installer
 
 This makes the installer for Windows in `artifacts/installer`:

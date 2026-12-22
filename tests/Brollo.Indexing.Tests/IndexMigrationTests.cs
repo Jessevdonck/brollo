@@ -1,3 +1,4 @@
+using Brollo.Indexing.Media;
 using Microsoft.Data.Sqlite;
 
 namespace Brollo.Indexing.Tests;

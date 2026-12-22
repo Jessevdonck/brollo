@@ -1,3 +1,6 @@
+using Brollo.Indexing.Details;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Places;
 using Brollo.Places;
 
 namespace Brollo.Indexing.Tests;

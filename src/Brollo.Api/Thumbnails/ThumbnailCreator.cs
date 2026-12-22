@@ -1,5 +1,6 @@
 using Brollo.Embeddings;
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.People;
 using Brollo.Video;
 using ImageMagick;
 

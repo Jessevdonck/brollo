@@ -1,4 +1,6 @@
 using System.Text;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Scanning;
 
 namespace Brollo.Indexing.Tests;
 

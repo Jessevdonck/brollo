@@ -1,6 +1,8 @@
 using Brollo.Api.Folders;
 using Brollo.Api.Thumbnails;
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Places;
+using Brollo.Indexing.Texts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;

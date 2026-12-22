@@ -1,3 +1,7 @@
+using Brollo.Indexing.Database;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.People;
+
 namespace Brollo.Indexing.Tests;
 
 public sealed class PersonIndexTests : IDisposable

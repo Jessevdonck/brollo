@@ -1,5 +1,5 @@
 using System.Numerics.Tensors;
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
 
 namespace Brollo.Search;
 
