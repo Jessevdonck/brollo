@@ -1,7 +1,7 @@
 using Brollo.Indexing.Media;
 using Microsoft.Extensions.Options;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Folders;
 
 public sealed class MediaLocator(MediaIndex index, IOptions<LibraryOptions> options)
 {

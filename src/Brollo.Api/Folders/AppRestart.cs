@@ -1,3 +1,5 @@
+using Brollo.Api.Indexing;
+
 namespace Brollo.Api.Folders;
 
 // Everything in the app works on one index. A new start is safer than replacing that index during a scan or a search.

@@ -11,7 +11,7 @@ using Brollo.Speech;
 using Brollo.Video;
 using Microsoft.Extensions.Options;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Indexing;
 
 // The analyses that run after the photos and videos are searchable. Most are optional: they need their own files.
 public sealed partial class MediaAnalyses(

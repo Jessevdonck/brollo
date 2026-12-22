@@ -3,7 +3,7 @@ using Brollo.Indexing.Texts;
 using Brollo.Search;
 using Brollo.Translation;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 public sealed class SearchLibrary(
     FrameLibrary frames,

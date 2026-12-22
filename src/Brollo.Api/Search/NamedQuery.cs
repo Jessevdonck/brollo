@@ -1,4 +1,4 @@
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 // The names in a query, and the text without them. A first name can belong to several people, so every name has a list.
 // The rest is null when it says nothing more.

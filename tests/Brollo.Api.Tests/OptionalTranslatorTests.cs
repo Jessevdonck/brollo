@@ -1,3 +1,4 @@
+using Brollo.Api.Search;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 

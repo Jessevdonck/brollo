@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Endpoints;
 
 // Writes a time in a video as a number of seconds, the unit that web pages use.
 public sealed class SecondsJsonConverter : JsonConverter<TimeSpan>

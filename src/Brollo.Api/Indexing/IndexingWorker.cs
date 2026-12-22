@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using Brollo.Api.Search;
 using Brollo.Api.Thumbnails;
 using Brollo.Descriptions;
 using Brollo.Embeddings;
@@ -9,7 +10,7 @@ using Brollo.Places;
 using Brollo.Video;
 using Microsoft.Extensions.Options;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Indexing;
 
 public sealed class IndexingWorker(
     MediaIndex index,

@@ -2,7 +2,7 @@ using Brollo.Indexing.Media;
 using Brollo.Indexing.People;
 using Brollo.Search;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 public sealed class FileBrowser(MediaIndex index, PersonIndex people)
 {

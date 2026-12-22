@@ -1,3 +1,5 @@
+using Brollo.Api.Models;
+
 namespace Brollo.Api.Tests;
 
 public sealed class ModelFolderFinderTests : IDisposable

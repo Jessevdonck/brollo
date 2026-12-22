@@ -73,6 +73,20 @@ It hides files that score below 0.035, or below 60% of the best score. Add anoth
 | `Places` | The names of places, and estimates for files without a position |
 | `Texts` | Speech and descriptions of videos |
 
+So does `src/Brollo.Api`. Only `Program`, `BrolloApp` and `LibraryOptions` are not in a folder:
+
+| Folder | Content |
+| --- | --- |
+| `Assistants` | The MCP server for AI assistants |
+| `Desktop` | What the installed app needs on Windows, such as the icon next to the clock |
+| `Endpoints` | The addresses of the API |
+| `Folders` | Choosing the media folder, and finding files in it |
+| `Indexing` | Runs the scan and the analyses in the background |
+| `Models` | Finds and downloads the models |
+| `Pages` | Knows whether a page is still open |
+| `Search` | Searches and filters the library |
+| `Thumbnails` | Makes and keeps the thumbnails |
+
 Rules for new code:
 
 - Projects depend on each other in one direction. `Brollo.Faces`, `Brollo.Video`, `Brollo.Speech` and the other basic

@@ -1,6 +1,6 @@
 using Brollo.Indexing.Media;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 // Files must have all the chosen people and be made in the chosen place and period, first and last day included.
 // Without a query, the newest files come first. A literal query can contain a name without meaning that person.

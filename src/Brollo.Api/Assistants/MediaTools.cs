@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
+using Brollo.Api.Folders;
+using Brollo.Api.Search;
 using Brollo.Api.Thumbnails;
 using Brollo.Indexing.Details;
 using Brollo.Indexing.Media;

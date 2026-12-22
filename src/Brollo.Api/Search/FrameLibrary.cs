@@ -1,7 +1,7 @@
 using Brollo.Indexing.Media;
 using Brollo.Search;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 // Keeps a snapshot of the frames in memory, so a running scan never blocks a search.
 public sealed class FrameLibrary(MediaIndex index, TimeSpan refreshInterval, TimeProvider time)

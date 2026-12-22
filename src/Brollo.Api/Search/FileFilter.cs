@@ -3,7 +3,7 @@ using Brollo.Indexing.Media;
 using Brollo.Indexing.People;
 using Brollo.Indexing.Places;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 public sealed class FileFilter(MediaIndex index, PersonIndex people, DetailsIndex details, PlaceIndex places)
 {
