@@ -5,16 +5,16 @@ Change a setting by adding it to the start command, such as `-- --Library:UseGpu
 
 ## Starting and stopping
 
-Double-click the [shortcut](../README.md#run-from-source) "Brollo" on the desktop to start the app and open the page in your browser. Ten seconds after you close the last page,
-Brollo stops and its window closes. A scan that was still running continues at the next start. When Brollo already
-runs, the shortcut only opens the page. Make the shortcut again after moving the project folder.
+Double-click "Brollo" on the desktop, or the [shortcut](../README.md#run-from-source) of the project, to start the app
+and open the page in your browser. Brollo keeps running when you close the page. Its icon next to the clock has a menu
+with **Open** and **Quit**. Windows can hide the icon behind the arrow there. When Brollo already runs, the shortcut
+only opens the page. A scan that was still running when you quit continues at the next start. Make the shortcut of the
+project again after moving the folder.
 
-Without the shortcut, Brollo keeps running until you stop it. Add `-- --Library:StopAfterPageCloses 00:00:10` to the
-command to stop it with the page too.
-
-A browser can clear a tab that was in the background for long, and Brollo can't tell that apart from closing the
-whole browser. So when nobody looked at the page for an hour, only closing its tab stops Brollo, not closing the
-browser. You can always close the window of Brollo instead.
+To stop Brollo with the page, set `Library:StopAfterPageCloses` to the time it has to wait, such as `00:00:10`. That
+leaves time to reload the page. A browser can clear a tab that was in the background for long, and Brollo can't tell
+that apart from closing the whole browser. So when nobody looked at the page for an hour, only closing its tab stops
+Brollo, not closing the browser.
 
 ## Media folder
 
@@ -69,9 +69,9 @@ Windows apps.
 
 ## Privacy
 
-The app from the installer asks GitHub at every start whether there is a newer version. It sends its version
-number and the type of Windows and processor, and nothing about you or your files. An empty `Library:UpdateUrl` turns
-this off.
+The app from the installer asks GitHub at every start, and every twelve hours after that, whether there is a newer
+version. It sends its version number and the type of Windows and processor, and nothing about you or your files. An
+empty `Library:UpdateUrl` turns this off.
 
 Your photos, videos and searches never leave your computer. Brollo also turns off the usage data that ONNX Runtime
 collects for Microsoft. On Linux and macOS, ONNX Runtime can report that it started before Brollo gets to turn

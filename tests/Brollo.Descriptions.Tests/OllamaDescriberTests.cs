@@ -110,6 +110,15 @@ public sealed class OllamaDescriberTests
     }
 
     [Fact]
+    public async Task Unloading_does_not_wait_until_Ollama_is_ready()
+    {
+        using var client = new HttpClient(new BusyServer()) { BaseAddress = new Uri("http://localhost") };
+
+        await Task.Run(new OllamaDescriber(client, "small").Unload, Cancellation)
+            .WaitAsync(TimeSpan.FromSeconds(20), Cancellation);
+    }
+
+    [Fact]
     public void Another_problem_is_only_about_this_video()
     {
         var describer = Create(new FakeServer(HttpStatusCode.InternalServerError, "out of memory"));
@@ -122,6 +131,16 @@ public sealed class OllamaDescriberTests
 
     private static OllamaDescriber Create(FakeServer server) =>
         new(new HttpClient(server) { BaseAddress = new Uri("http://localhost") }, "small");
+
+    private sealed class BusyServer : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
 
     // Repeats the last answer when there are more requests.
     private sealed class FakeServer(HttpStatusCode status, params string[] answers) : HttpMessageHandler

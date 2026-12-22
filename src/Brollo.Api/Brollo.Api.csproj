@@ -2,13 +2,13 @@
 
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>..\..\tools\installer\brollo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!-- For the installer: an app without a console window. -->
   <PropertyGroup Condition="'$(IsDesktopApp)' == 'true'">
     <OutputType>WinExe</OutputType>
     <AssemblyTitle>Brollo</AssemblyTitle>
-    <ApplicationIcon>..\..\tools\installer\brollo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
