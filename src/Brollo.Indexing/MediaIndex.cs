@@ -8,6 +8,17 @@ public sealed class MediaIndex(string databasePath, string model)
 
     internal IndexDatabase Database => _database;
 
+    // Only names can't be found again by a scan. Returns the path of the copy, or null when nobody has a name.
+    public string? BackUpNames()
+    {
+        using var connection = _database.Open();
+        using var command = connection.CreateCommand(
+            "SELECT EXISTS (SELECT 1 FROM people JOIN faces ON faces.person_id = people.id WHERE people.name IS NOT NULL)");
+        return (long)command.ExecuteScalar()! == 1
+            ? IndexBackup.CreateBeforeRemoval(connection, databasePath)
+            : null;
+    }
+
     public IReadOnlyList<MediaFile> GetFiles()
     {
         using var connection = _database.Open();

@@ -88,13 +88,8 @@ public sealed class MediaIndexerTests : IDisposable
     {
         Update();
         _embedded = 0;
-        var index = new MediaIndex(Database, "test-model");
-        var id = index.GetFrames().Single(frame => frame.Path == "trip/blue.png").FileId;
-        new FaceIndex(index).Save(id, [new FoundFace(null, new FaceArea(0, 0, 1, 1), 1, [1f, 0f])]);
-        using var connection = index.Database.Open();
-        using var name = connection.CreateCommand(
-            "INSERT INTO people (id, name) VALUES (1, 'Anna'); UPDATE faces SET person_id = 1");
-        name.ExecuteNonQuery();
+        NamePersonIn("trip/blue.png");
+        using var connection = new MediaIndex(Database, "test-model").Database.Open();
         Directory.Move(Path.Combine(Photos, "trip"), Path.Combine(Photos, "holiday"));
 
         var result = Update();
@@ -109,6 +104,63 @@ public sealed class MediaIndexerTests : IDisposable
             WHERE people.name = 'Anna'
             """);
         Assert.Equal("holiday/blue.png", find.ExecuteScalar());
+    }
+
+    [Theory]
+    [InlineData("other.png")]
+    [InlineData("red.png")]
+    public void Another_drive_on_the_same_path_leaves_a_copy_with_the_names(string nameOnOtherDrive)
+    {
+        Update();
+        NamePersonIn("trip/blue.png");
+        Directory.Delete(Photos, recursive: true);
+        WritePhoto(nameOnOtherDrive, MagickColors.Green);
+
+        Update();
+        Update();
+
+        var backup = Assert.Single(FindBackups());
+        Assert.Equal([nameOnOtherDrive], IndexedPaths());
+        File.Move(backup, Database, overwrite: true);
+        Assert.Equal(["red.png", "trip/blue.png"], IndexedPaths());
+        Assert.Equal("Anna", Assert.Single(new PersonIndex(new MediaIndex(Database, "test-model")).GetPeople()).Name);
+    }
+
+    [Fact]
+    public void Without_names_or_with_most_files_left_there_is_no_copy()
+    {
+        WritePhoto("green.png", MagickColors.Green);
+        Update();
+        File.Delete(Path.Combine(Photos, "red.png"));
+        File.Delete(Path.Combine(Photos, "green.png"));
+        Update();
+        WritePhoto("red.png", MagickColors.Red);
+        Update();
+        NamePersonIn("trip/blue.png");
+        File.Delete(Path.Combine(Photos, "trip/blue.png"));
+
+        Assert.Equal(1, Update().Removed);
+
+        Assert.Empty(FindBackups());
+    }
+
+    [Fact]
+    public void Only_the_last_copies_with_names_are_kept()
+    {
+        Update();
+        NamePersonIn("red.png");
+        foreach (var year in new[] { "2001", "2002", "2003" })
+        {
+            File.WriteAllText(Path.Combine(_root, "index", $"media.names-{year}-01-01-000000.backup"), "");
+        }
+
+        WritePhoto("green.png", MagickColors.Green);
+        File.Delete(Path.Combine(Photos, "red.png"));
+        File.Delete(Path.Combine(Photos, "trip/blue.png"));
+        Update();
+
+        Assert.Equal(3, FindBackups().Length);
+        Assert.DoesNotContain(FindBackups(), path => path.Contains("2001"));
     }
 
     [Fact]
@@ -308,6 +360,19 @@ public sealed class MediaIndexerTests : IDisposable
         var index = new MediaIndex(Database, "test-model");
         var embedder = new FakeEmbedder(images => _embedded += images);
         return new MediaIndexer(index, embedder, videoReader ?? new FakeVideoReader()).Update(folder ?? Photos);
+    }
+
+    private string[] FindBackups() => Directory.GetFiles(Path.Combine(_root, "index"), "*.backup");
+
+    private void NamePersonIn(string path)
+    {
+        var index = new MediaIndex(Database, "test-model");
+        var id = index.GetFrames().Single(frame => frame.Path == path).FileId;
+        new FaceIndex(index).Save(id, [new FoundFace(null, new FaceArea(0, 0, 1, 1), 1, [1f, 0f])]);
+        using var connection = index.Database.Open();
+        using var name = connection.CreateCommand(
+            "INSERT INTO people (id, name, is_confirmed) VALUES (1, 'Anna', 1); UPDATE faces SET person_id = 1");
+        name.ExecuteNonQuery();
     }
 
     private string[] IndexedPaths()
