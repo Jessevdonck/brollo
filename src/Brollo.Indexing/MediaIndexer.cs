@@ -1,11 +1,14 @@
 using Brollo.Embeddings;
 using Brollo.Video;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Brollo.Indexing;
 
 public sealed class MediaIndexer(
-    MediaIndex index, IMediaEmbedder embedder, IVideoFrameReader videoReader, int batchSize = 8)
+    MediaIndex index, IMediaEmbedder embedder, IVideoFrameReader videoReader, int batchSize = 8, ILogger? logger = null)
 {
+    private readonly ILogger _logger = logger ?? NullLogger.Instance;
     private readonly PhotoAnalyzer _photos = new(index, embedder);
     private readonly VideoAnalyzer _videos = new(index, embedder, videoReader, batchSize);
 
@@ -20,12 +23,21 @@ public sealed class MediaIndexer(
             missing.Select(path => known[path]), files.Where(file => !known.ContainsKey(file.Path)));
         index.Move(moves);
         var removed = missing.Except(moves.Select(move => move.From.Path)).ToArray();
-        index.Remove(removed);
-
         var changed = files
             .Where(file => known.GetValueOrDefault(file.Path) != file)
             .Except(moves.Select(move => move.To))
             .ToArray();
+
+        // When most files are gone or different, this is probably another drive with the same letter.
+        var lost = removed.Length + changed.Count(file => known.ContainsKey(file.Path));
+        if (lost * 2 > known.Count && index.BackUpNames() is { } backup)
+        {
+            _logger.LogWarning(
+                "{Lost} of the {Known} files are gone or different. A copy of the index with the names of people is at {Backup}",
+                lost, known.Count, backup);
+        }
+
+        index.Remove(removed);
         var skipped = new List<SkippedFile>();
         var done = 0;
         foreach (var batch in CreateBatches(changed))

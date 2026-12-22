@@ -45,6 +45,11 @@ left out.
 People and their faces are only stored in the index. When you delete a photo or video, the next scan also removes the
 faces in it. A person without any faces left is removed too, together with the name you gave.
 
+When more than half of the files are gone or different, that can also be another drive that got the same letter. Brollo
+then first makes a copy of an index with names, such as `photos.names-2026-12-22-201500.backup`, and says so in the
+log. It keeps the last three. To get the names back, quit Brollo, connect the right drive and give the copy the name of
+the index, such as `photos.db`. Delete `photos.db-wal` and `photos.db-shm` first if they are there.
+
 When a new version of Brollo has to change an index, it first makes a copy next to it, such as `photos.v7.backup`. An
 older version can't open the changed index, so rename the copy to the name of the index to go back.
 

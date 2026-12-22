@@ -58,7 +58,7 @@ public sealed class IndexingWorker(
         _status = IndexingStatus.Idle with { Running = true, LastResult = _status.LastResult };
         try
         {
-            var indexer = new MediaIndexer(index, embedder, videoReader, options.Value.BatchSize);
+            var indexer = new MediaIndexer(index, embedder, videoReader, options.Value.BatchSize, logger);
             var result = Update(indexer, cancellationToken);
             LogSkipped(result.Skipped);
             thumbnails.RemoveStale(index);
