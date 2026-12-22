@@ -58,7 +58,7 @@ For other assistants, start the API and add this address to one that supports MC
 }
 ```
 
-The assistant can only reach Brollo while it runs, so keep the page open when you started it with the shortcut.
+The assistant can only reach Brollo while it runs. Brollo keeps running when you close the page.
 
 The assistant can search, list the people you named, read the details of a file and look at a small version of it. It
 cannot change anything.

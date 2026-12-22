@@ -1,6 +1,6 @@
 namespace Brollo.Descriptions;
 
-public sealed class OllamaDescriber(HttpClient client, string model) : IVideoDescriber
+public sealed class OllamaDescriber(HttpClient client, OllamaServer server, string model) : IVideoDescriber
 {
     private const string Prompt =
         """
@@ -43,7 +43,12 @@ public sealed class OllamaDescriber(HttpClient client, string model) : IVideoDes
 
     private async Task<string?> DescribeAsync(IReadOnlyList<byte[]> frames, CancellationToken cancellationToken)
     {
-        _details ??= await _ollama.GetDetailsAsync(cancellationToken);
+        if (_details is null)
+        {
+            await server.EnsureRunningAsync(cancellationToken);
+            _details = await _ollama.GetDetailsAsync(cancellationToken);
+        }
+
         if (!_details.CanSee)
         {
             throw new DescriberUnavailableException($"Videos can't be described, because {model} can't look at images.");

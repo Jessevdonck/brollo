@@ -112,9 +112,7 @@ public sealed class OllamaDescriberTests
     [Fact]
     public async Task Unloading_does_not_wait_until_Ollama_is_ready()
     {
-        using var client = new HttpClient(new BusyServer()) { BaseAddress = new Uri("http://localhost") };
-
-        await Task.Run(new OllamaDescriber(client, "small").Unload, Cancellation)
+        await Task.Run(Create(new BusyServer()).Unload, Cancellation)
             .WaitAsync(TimeSpan.FromSeconds(20), Cancellation);
     }
 
@@ -129,8 +127,11 @@ public sealed class OllamaDescriberTests
     private static string Answer(string text, string reason) =>
         JsonSerializer.Serialize(new { message = new { role = "assistant", content = text }, done_reason = reason });
 
-    private static OllamaDescriber Create(FakeServer server) =>
-        new(new HttpClient(server) { BaseAddress = new Uri("http://localhost") }, "small");
+    private static OllamaDescriber Create(HttpMessageHandler server)
+    {
+        var client = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
+        return new OllamaDescriber(client, new OllamaServer(client, () => null), "small");
+    }
 
     private sealed class BusyServer : HttpMessageHandler
     {
@@ -165,7 +166,12 @@ public sealed class OllamaDescriberTests
                 throw _error;
             }
 
-            if (status == HttpStatusCode.OK && request.RequestUri!.AbsolutePath == "/api/show")
+            if (request.RequestUri!.AbsolutePath == "/")
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK);
+            }
+
+            if (status == HttpStatusCode.OK && request.RequestUri.AbsolutePath == "/api/show")
             {
                 DetailsRequests++;
                 var details = JsonSerializer.Serialize(new { capabilities = Capabilities.Split(',') });
