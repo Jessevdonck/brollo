@@ -11,6 +11,7 @@ interface Library {
   // Null until someone chooses a folder.
   folder: string | null;
   knownFolders: string[];
+  canPickFolder: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +28,19 @@ export class FolderStore {
   readonly others = computed(
     () => this.library()?.knownFolders.filter((folder) => folder !== this.current()) ?? [],
   );
+
+  readonly canPick = computed(() => this.library()?.canPickFolder ?? false);
+
+  // Opens the window of Windows. Returns null when it was closed without a choice.
+  async pick(): Promise<string | null> {
+    const start = this.current();
+    const choice = await firstValueFrom(
+      this.http.post<{ folder: string | null }>('/api/folders/pick', null, {
+        params: { ...(start !== null && { start }) },
+      }),
+    );
+    return choice.folder;
+  }
 
   // Brollo starts again with the new folder, so this waits until it answers with that folder.
   async open(folder: string): Promise<void> {

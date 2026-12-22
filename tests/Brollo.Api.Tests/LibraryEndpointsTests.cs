@@ -93,6 +93,21 @@ public sealed class LibraryEndpointsTests : IDisposable
             HttpStatusCode.BadRequest, (await client.GetAsync("/api/folders?path=media", Cancellation)).StatusCode);
     }
 
+    [Fact]
+    public async Task A_folder_can_be_picked_in_a_window()
+    {
+        using var client = _factory.CreateClient();
+        Assert.True(await CanPickFolder(client));
+        Assert.Equal(Path.Combine("C:", "chosen"), await Pick(client, "?start=C:"));
+        Assert.Null(await Pick(client, ""));
+
+        _factory.FolderPicker.IsAvailable = false;
+
+        Assert.False(await CanPickFolder(client));
+        Assert.Equal(
+            HttpStatusCode.NotFound, (await client.PostAsync("/api/folders/pick", null, Cancellation)).StatusCode);
+    }
+
     [Theory]
     [InlineData("127.0.0.1", HttpStatusCode.OK)]
     [InlineData("::1", HttpStatusCode.OK)]
@@ -130,5 +145,15 @@ public sealed class LibraryEndpointsTests : IDisposable
         var response = await Open(client, folder);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         return await response.Content.ReadAsStringAsync(Cancellation);
+    }
+
+    private static async Task<bool> CanPickFolder(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonElement>("/api/library", Cancellation))
+            .GetProperty("canPickFolder").GetBoolean();
+
+    private static async Task<string?> Pick(HttpClient client, string query)
+    {
+        var response = await client.PostAsync($"/api/folders/pick{query}", null, Cancellation);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation)).GetProperty("folder").GetString();
     }
 }

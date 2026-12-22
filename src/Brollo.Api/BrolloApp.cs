@@ -139,6 +139,7 @@ public static class BrolloApp
         builder.Services.AddSingleton<FolderBrowser>();
         builder.Services.AddSingleton<FolderChecker>();
         builder.Services.AddSingleton<IFolderOpener, FolderOpener>();
+        builder.Services.AddSingleton<IFolderPicker, FolderPicker>();
         builder.Services.AddSingleton<IAppRestart, AppRestart>();
         builder.Services.AddSingleton<OpenPages>();
         builder.Services.AddMcpServer().WithHttpTransport().WithTools<MediaTools>();

@@ -21,6 +21,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     public FakeFolderOpener FolderOpener { get; } = new();
 
+    public FakeFolderPicker FolderPicker { get; } = new();
+
     public ApiFactory()
     {
         var media = Directory.CreateDirectory(MediaFolder).FullName;
@@ -54,6 +56,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IMediaEmbedder, ColorEmbedder>();
             services.AddSingleton<IAppRestart>(Restart);
             services.AddSingleton<IFolderOpener>(FolderOpener);
+            services.AddSingleton<IFolderPicker>(FolderPicker);
             services.AddSingleton<ITranslator, OneWordTranslator>();
         });
     }
@@ -86,6 +89,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         public string? Shown { get; private set; }
 
         public void ShowFile(string path) => Shown = path;
+    }
+
+    public sealed class FakeFolderPicker : IFolderPicker
+    {
+        public bool IsAvailable { get; set; } = true;
+
+        public Task<string?> Pick(string? startFolder) =>
+            Task.FromResult(startFolder is null ? null : Path.Combine(startFolder, "chosen"));
     }
 
     private sealed class OneWordTranslator : ITranslator

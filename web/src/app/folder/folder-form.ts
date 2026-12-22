@@ -25,7 +25,10 @@ export class FolderForm {
   protected readonly store = inject(FolderStore);
 
   protected readonly path = linkedSignal(() => this.store.current() ?? '');
-  protected readonly browsing = linkedSignal(() => this.store.others().length === 0);
+  protected readonly browsing = linkedSignal(
+    () => !this.store.canPick() && this.store.others().length === 0,
+  );
+  protected readonly picking = signal(false);
   protected readonly opening = signal(false);
   protected readonly problem = signal('');
 
@@ -39,6 +42,26 @@ export class FolderForm {
   protected submit(event: Event): void {
     event.preventDefault();
     void this.open(this.path());
+  }
+
+  protected async browse(): Promise<void> {
+    if (!this.store.canPick()) {
+      this.browsing.update((browsing) => !browsing);
+      return;
+    }
+
+    this.picking.set(true);
+    try {
+      const folder = await this.store.pick();
+      if (folder !== null) {
+        this.path.set(folder);
+        await this.open(folder);
+      }
+    } catch {
+      this.browsing.set(true);
+    } finally {
+      this.picking.set(false);
+    }
   }
 
   protected async open(folder: string): Promise<void> {

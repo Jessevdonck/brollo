@@ -19,7 +19,8 @@ Brollo, not closing the browser.
 ## Media folder
 
 The API listens on `http://localhost:5210` only and scans the folder when it starts. The folder button on the page opens
-another folder. You can select a folder there or paste its path, but only on the computer that runs Brollo. A reverse
+another folder. You can select a folder there or paste its path, but only on the computer that runs Brollo. On Windows,
+**Browse** opens the folder window of Windows there. Elsewhere, the page lists the folders itself. A reverse
 proxy on that computer counts as the computer itself, so everyone who can use the proxy can also see the names of your
 folders and open them on your screen. Every folder has its own index, so the names you gave to people are still there when you go back to it. To
 always start with the same folder, add `-- --Library:MediaFolder "C:\path\to\photos"` to the command. Leave it out to
