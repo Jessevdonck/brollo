@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Brollo.Indexing;
+using Brollo.Indexing.People;
 
 namespace Brollo.Api;
 

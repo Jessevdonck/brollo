@@ -1,5 +1,5 @@
 using Brollo.Embeddings;
-using Brollo.Indexing;
+using Brollo.Indexing.Texts;
 using Brollo.Search;
 using Brollo.Translation;
 

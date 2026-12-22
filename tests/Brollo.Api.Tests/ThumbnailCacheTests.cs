@@ -1,5 +1,5 @@
 using Brollo.Api.Thumbnails;
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
 using Brollo.Video;
 using ImageMagick;
 using Microsoft.Extensions.Options;

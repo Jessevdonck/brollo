@@ -3,6 +3,10 @@ using System.Numerics.Tensors;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Brollo.Embeddings;
+using Brollo.Indexing.Database;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.People;
+using Brollo.Indexing.Scanning;
 using Brollo.Video;
 using ImageMagick;
 

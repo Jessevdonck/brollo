@@ -1,7 +1,8 @@
 using System.Text;
 using Brollo.Cli;
 using Brollo.Embeddings;
-using Brollo.Indexing;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Scanning;
 using Brollo.Search;
 using Brollo.Video;
 

@@ -1,3 +1,5 @@
+using Brollo.Indexing.Media;
+
 namespace Brollo.Indexing.Tests;
 
 public sealed class FileIdTests : IDisposable

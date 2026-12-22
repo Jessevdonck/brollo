@@ -1,4 +1,7 @@
-using Brollo.Indexing;
+using Brollo.Indexing.Details;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.People;
+using Brollo.Indexing.Places;
 
 namespace Brollo.Api;
 

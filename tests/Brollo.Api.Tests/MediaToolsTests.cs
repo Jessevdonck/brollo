@@ -1,7 +1,10 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Brollo.Indexing;
+using Brollo.Indexing.Details;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Places;
+using Brollo.Indexing.Texts;
 using ImageMagick;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;

@@ -1,4 +1,4 @@
-using Brollo.Indexing;
+using Brollo.Indexing.Database;
 
 namespace Brollo.Api.Folders;
 

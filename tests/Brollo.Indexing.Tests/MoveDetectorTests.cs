@@ -1,3 +1,6 @@
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Scanning;
+
 namespace Brollo.Indexing.Tests;
 
 public class MoveDetectorTests

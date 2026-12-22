@@ -1,3 +1,6 @@
+using Brollo.Indexing.Details;
+using Brollo.Indexing.Places;
+
 namespace Brollo.Indexing.Tests;
 
 public class VideoDetailsParserTests

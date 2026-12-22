@@ -1,4 +1,8 @@
 using Brollo.Descriptions;
+using Brollo.Indexing.Analyses;
+using Brollo.Indexing.Media;
+using Brollo.Indexing.Scanning;
+using Brollo.Indexing.Texts;
 using Brollo.Video;
 
 namespace Brollo.Indexing.Tests;
