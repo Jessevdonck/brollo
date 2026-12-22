@@ -10,6 +10,7 @@ public sealed class OllamaServer(HttpClient client, Func<Process?> start) : IDis
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(30);
 
     private Process? _process;
+    private IDisposable? _job;
 
     // Returns null when Ollama is not installed.
     public static Process? StartInstalled(Uri address)
@@ -54,6 +55,12 @@ public sealed class OllamaServer(HttpClient client, Func<Process?> start) : IDis
         try
         {
             _process = start();
+            if (OperatingSystem.IsWindows() && _process is not null)
+            {
+                var job = new ProcessJob();
+                job.Add(_process);
+                _job = job;
+            }
         }
         catch (Win32Exception)
         {
@@ -88,6 +95,8 @@ public sealed class OllamaServer(HttpClient client, Func<Process?> start) : IDis
 
         _process.Dispose();
         _process = null;
+        _job?.Dispose();
+        _job = null;
     }
 
     private async Task<bool> AnswersAsync(CancellationToken cancellationToken)

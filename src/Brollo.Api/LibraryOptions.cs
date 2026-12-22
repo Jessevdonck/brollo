@@ -59,6 +59,9 @@ public sealed class LibraryOptions
     // Opens the page at the start, and shows a message when the app can't start. For an app without a console window.
     public bool IsDesktopApp { get; set; }
 
+    // Off for a test of the desktop app, so starting it does not open tabs in the browser.
+    public bool OpensPage { get; set; } = true;
+
     // Where an installed app looks for a newer version. Without a value, it does not look.
     public string UpdateUrl { get; set; } = "";
 

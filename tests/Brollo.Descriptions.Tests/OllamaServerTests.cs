@@ -56,6 +56,25 @@ public sealed class OllamaServerTests : IDisposable
         await server.EnsureRunningAsync(Cancellation);
     }
 
+    [Fact]
+    public async Task A_process_in_a_job_ends_with_the_job()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Only Windows has jobs.");
+            return;
+        }
+
+        using var process = Start();
+        var job = new ProcessJob();
+        job.Add(process);
+        Assert.False(process.HasExited);
+
+        job.Dispose();
+
+        await process.WaitForExitAsync(Cancellation).WaitAsync(TimeSpan.FromSeconds(10), Cancellation);
+    }
+
     // Another process that runs for a while. The test keeps its own handle to it.
     private Process Start()
     {
