@@ -4,19 +4,37 @@ namespace Brollo.Indexing;
 
 public sealed class MediaIndex(string databasePath, string model)
 {
+    // A scan that is stopped halfway continues in the next one. This keeps those from pushing out the first copy.
+    private const string ReplacingFiles = "replacing_files";
+
     private readonly IndexDatabase _database = new(databasePath, model);
 
     internal IndexDatabase Database => _database;
 
-    // Only names can't be found again by a scan. Returns the path of the copy, or null when nobody has a name.
+    // Only names can't be found again by a scan. Returns the path of the copy, or null when nobody has a name or there
+    // already is a copy from before the files were replaced.
     public string? BackUpNames()
     {
         using var connection = _database.Open();
         using var command = connection.CreateCommand(
             "SELECT EXISTS (SELECT 1 FROM people JOIN faces ON faces.person_id = people.id WHERE people.name IS NOT NULL)");
-        return (long)command.ExecuteScalar()! == 1
-            ? IndexBackup.CreateBeforeRemoval(connection, databasePath)
-            : null;
+        if ((long)command.ExecuteScalar()! == 0 || Settings.Get(connection, ReplacingFiles) == "1")
+        {
+            return null;
+        }
+
+        var backup = IndexBackup.CreateBeforeRemoval(connection, databasePath);
+        Settings.Set(connection, ReplacingFiles, "1");
+        return backup;
+    }
+
+    public void FinishReplacingFiles()
+    {
+        using var connection = _database.Open();
+        if (Settings.Get(connection, ReplacingFiles) == "1")
+        {
+            Settings.Set(connection, ReplacingFiles, "0");
+        }
     }
 
     public IReadOnlyList<MediaFile> GetFiles()
@@ -42,6 +60,25 @@ public sealed class MediaIndex(string databasePath, string model)
         while (reader.Read())
         {
             versions.Add((reader.GetInt64(0), reader.GetInt64(1)));
+        }
+
+        return versions;
+    }
+
+    public IReadOnlyDictionary<long, string> GetContentVersions(IEnumerable<long> fileIds)
+    {
+        using var connection = _database.Open();
+        using var command = connection.CreateCommand("SELECT modified_ticks, size FROM files WHERE id = $id");
+        var id = command.Parameters.Add("$id", SqliteType.Integer);
+        var versions = new Dictionary<long, string>();
+        foreach (var fileId in fileIds)
+        {
+            id.Value = fileId;
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                versions[fileId] = $"{reader.GetInt64(0):x}-{reader.GetInt64(1):x}";
+            }
         }
 
         return versions;

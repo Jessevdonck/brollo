@@ -129,6 +129,34 @@ public sealed class EndpointsTests(ApiFactory factory) : IClassFixture<ApiFactor
         Assert.Equal(HttpStatusCode.OK, await Ask("\"other\""));
     }
 
+    [Theory]
+    [InlineData("/api/search")]
+    [InlineData("/api/search?query=red")]
+    public async Task A_changed_file_gets_another_version(string url)
+    {
+        await WaitForScan();
+        var index = factory.Services.GetRequiredService<MediaIndex>();
+        var file = index.GetFiles().Single(file => file.Path == "red.png");
+        var frames = index.GetFrames().Where(frame => frame.Path == "red.png")
+            .Select(frame => new FrameEmbedding(frame.Timestamp, frame.Embedding)).ToArray();
+
+        async Task<string?> GetVersion()
+        {
+            var results = await _client.GetFromJsonAsync<JsonElement>(url, Cancellation);
+            return results.EnumerateArray().Single(result => result.GetProperty("path").GetString() == "red.png")
+                .GetProperty("version").GetString();
+        }
+
+        var before = await GetVersion();
+        index.Save([(file with { ModifiedTicks = file.ModifiedTicks + 1 }, frames)]);
+        var after = await GetVersion();
+        index.Save([(file, frames)]);
+
+        Assert.NotNull(before);
+        Assert.NotEqual(before, after);
+        Assert.Equal(before, await GetVersion());
+    }
+
     [Fact]
     public async Task Browsers_do_not_show_a_file_from_another_folder_with_the_same_id()
     {

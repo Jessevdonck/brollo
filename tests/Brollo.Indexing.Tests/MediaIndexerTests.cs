@@ -127,6 +127,36 @@ public sealed class MediaIndexerTests : IDisposable
     }
 
     [Fact]
+    public void Interrupted_scans_of_another_drive_keep_the_first_copy()
+    {
+        WritePhoto("green.png", MagickColors.Green);
+        Update();
+        NamePersonIn("trip/blue.png");
+        NamePersonIn("red.png", id: 2, name: "Ben");
+        Directory.Delete(Photos, recursive: true);
+        WritePhoto("green.png", MagickColors.Yellow);
+        WritePhoto("red.png", MagickColors.Yellow);
+
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.Throws<OperationCanceledException>(() => Update(isStopped: true));
+        }
+
+        var backup = Assert.Single(FindBackups());
+        Update();
+        NamePersonIn("red.png", id: 3, name: "Cleo");
+        Directory.Delete(Photos, recursive: true);
+        WritePhoto("other.png", MagickColors.Blue);
+        File.Move(backup, Path.Combine(_root, "first"));
+        Update();
+
+        Assert.Single(FindBackups());
+        File.Move(Path.Combine(_root, "first"), Database, overwrite: true);
+        var people = new PersonIndex(new MediaIndex(Database, "test-model")).GetPeople();
+        Assert.Equal(["Anna", "Ben"], people.Select(person => person.Name).Order());
+    }
+
+    [Fact]
     public void Without_names_or_with_most_files_left_there_is_no_copy()
     {
         WritePhoto("green.png", MagickColors.Green);
@@ -355,24 +385,32 @@ public sealed class MediaIndexerTests : IDisposable
         }
     }
 
-    private IndexingResult Update(string? folder = null, IVideoFrameReader? videoReader = null)
+    private IndexingResult Update(
+        string? folder = null, IVideoFrameReader? videoReader = null, bool isStopped = false)
     {
         var index = new MediaIndex(Database, "test-model");
         var embedder = new FakeEmbedder(images => _embedded += images);
-        return new MediaIndexer(index, embedder, videoReader ?? new FakeVideoReader()).Update(folder ?? Photos);
+        return new MediaIndexer(index, embedder, videoReader ?? new FakeVideoReader()).Update(
+            folder ?? Photos, cancellationToken: new CancellationToken(isStopped));
     }
 
     private string[] FindBackups() => Directory.GetFiles(Path.Combine(_root, "index"), "*.backup");
 
-    private void NamePersonIn(string path)
+    private void NamePersonIn(string path, int id = 1, string name = "Anna")
     {
         var index = new MediaIndex(Database, "test-model");
-        var id = index.GetFrames().Single(frame => frame.Path == path).FileId;
-        new FaceIndex(index).Save(id, [new FoundFace(null, new FaceArea(0, 0, 1, 1), 1, [1f, 0f])]);
+        var file = index.GetFrames().Single(frame => frame.Path == path).FileId;
+        new FaceIndex(index).Save(file, [new FoundFace(null, new FaceArea(0, 0, 1, 1), 1, [1f, 0f])]);
         using var connection = index.Database.Open();
-        using var name = connection.CreateCommand(
-            "INSERT INTO people (id, name, is_confirmed) VALUES (1, 'Anna', 1); UPDATE faces SET person_id = 1");
-        name.ExecuteNonQuery();
+        using var command = connection.CreateCommand(
+            """
+            INSERT INTO people (id, name, is_confirmed) VALUES ($id, $name, 1);
+            UPDATE faces SET person_id = $id WHERE file_id = $file;
+            """,
+            ("$id", id),
+            ("$name", name),
+            ("$file", file));
+        command.ExecuteNonQuery();
     }
 
     private string[] IndexedPaths()

@@ -21,6 +21,7 @@ internal static class SearchEndpoints
         string? place,
         MediaKind? kind,
         SearchLibrary library,
+        MediaIndex index,
         IOptions<LibraryOptions> options,
         bool literal = false,
         int limit = 50,
@@ -36,8 +37,14 @@ internal static class SearchEndpoints
             literal,
             kind,
             offset);
-        return SearchRequestValidator.FindProblem(request) is var (field, message)
-            ? Validation.Problem(field, message)
-            : TypedResults.Ok(library.Search(request, options.Value.MinScore));
+        if (SearchRequestValidator.FindProblem(request) is var (field, message))
+        {
+            return Validation.Problem(field, message);
+        }
+
+        var results = library.Search(request, options.Value.MinScore);
+        var versions = index.GetContentVersions(results.Select(result => result.FileId));
+        return TypedResults.Ok<IReadOnlyList<SearchResult>>(
+            [.. results.Select(result => result with { Version = versions.GetValueOrDefault(result.FileId) })]);
     }
 }

@@ -18,6 +18,8 @@ export interface SearchResult {
   path: string;
   kind: MediaKind;
   moments: Moment[];
+  // Changes together with the file.
+  version: string | null;
 }
 
 export interface IndexingResult {
