@@ -1,4 +1,4 @@
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 public static class SearchRequestValidator
 {

@@ -1,3 +1,4 @@
+using Brollo.Api.Folders;
 using Brollo.Api.Thumbnails;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Net.Http.Headers;

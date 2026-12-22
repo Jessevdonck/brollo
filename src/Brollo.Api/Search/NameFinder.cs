@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Brollo.Indexing.People;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 // The image model does not know the people in the library, so a name in the query becomes a filter on that person.
 public sealed partial class NameFinder(PersonIndex people)

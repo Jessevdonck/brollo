@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Pages;
 
 // Stops the app after the last page was closed, when the settings ask for that.
 public sealed class OpenPages(

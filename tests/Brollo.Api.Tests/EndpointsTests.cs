@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Brollo.Api.Search;
 using Brollo.Indexing.Details;
 using Brollo.Indexing.Media;
 using Brollo.Indexing.People;

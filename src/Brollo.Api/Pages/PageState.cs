@@ -1,6 +1,6 @@
 using System.Net.WebSockets;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Pages;
 
 // Decides whether someone closed the page, or the browser only removed a tab from memory.
 public sealed class PageState(TimeProvider clock)

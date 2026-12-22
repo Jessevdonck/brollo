@@ -1,7 +1,7 @@
 using Brollo.Translation;
 using Microsoft.Extensions.Options;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Search;
 
 // Returns the text itself when there is no translation model, so a search always works.
 public sealed partial class OptionalTranslator : ITranslator, IDisposable

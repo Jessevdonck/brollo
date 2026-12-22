@@ -1,3 +1,4 @@
+using Brollo.Api.Indexing;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Brollo.Api.Endpoints;

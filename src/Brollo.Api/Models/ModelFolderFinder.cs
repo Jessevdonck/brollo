@@ -1,4 +1,4 @@
-namespace Brollo.Api;
+namespace Brollo.Api.Models;
 
 public static class ModelFolderFinder
 {

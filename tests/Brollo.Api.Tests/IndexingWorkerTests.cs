@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using Brollo.Api.Indexing;
+using Brollo.Api.Search;
 using Brollo.Api.Thumbnails;
 using Brollo.Embeddings;
 using Brollo.Indexing.Analyses;

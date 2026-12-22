@@ -1,6 +1,6 @@
 using Brollo.Indexing.Scanning;
 
-namespace Brollo.Api;
+namespace Brollo.Api.Indexing;
 
 // Analysis is the name of the extra analysis that is running, or null while files are being made searchable.
 public sealed record IndexingStatus(
