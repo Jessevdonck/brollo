@@ -1,0 +1,36 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Remove names, folders and private photos from texts and screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong?
+      description: Also say what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it happen?
+      placeholder: |
+        1. Open ...
+        2. Search for ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Brollo
+      description: Windows shows it in Settings, under Installed apps.
+      placeholder: 0.1.3
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and graphics card
+      placeholder: Windows 11, NVIDIA GTX 1650
