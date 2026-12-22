@@ -38,11 +38,14 @@
   </Target>
 
   <Target Name="BuildPage" BeforeTargets="BeforeBuild" DependsOnTargets="InstallWebPackages" Inputs="@(WebFile)" Outputs="wwwroot\index.html">
+    <ItemGroup>
+      <FormerPageFile Include="wwwroot\**" />
+    </ItemGroup>
     <Exec Command="npm run build" WorkingDirectory="$(WebFolder)" />
 
     <!-- The files have other names now than when the build started. -->
     <ItemGroup>
-      <Content Remove="wwwroot\**" />
+      <Content Remove="@(FormerPageFile)" />
       <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
