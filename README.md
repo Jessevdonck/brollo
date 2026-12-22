@@ -32,20 +32,13 @@ You need [Git](https://git-scm.com/downloads), the [.NET 10 SDK](https://dotnet.
    uv run --project tools/embedding-reference tools/embedding-reference/generate_reference.py --models-only
    ```
 
-3. Build the page. In Windows PowerShell, type `npm.cmd` instead of `npm`:
-
-   ```
-   npm ci --prefix web
-   npm run build --prefix web
-   ```
-
-4. Start Brollo:
+3. Start Brollo. The first time, this also builds the page, which takes about a minute:
 
    ```
    dotnet run --project src/Brollo.Api
    ```
 
-5. Open http://localhost:5210 and choose the folder with your photos and videos.
+4. Open http://localhost:5210 and choose the folder with your photos and videos.
 
 On Windows, this makes a shortcut on your desktop for the next time:
 

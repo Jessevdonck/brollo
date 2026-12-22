@@ -23,4 +23,22 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
+  <!-- Builds the page when it is not there yet, or when its code has changed. -->
+  <PropertyGroup>
+    <WebFolder>$(MSBuildProjectDirectory)\..\..\web\</WebFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <WebFile Include="$(WebFolder)src\**;$(WebFolder)public\**;$(WebFolder)*.json" />
+  </ItemGroup>
+
+  <Target Name="InstallWebPackages" Inputs="$(WebFolder)package-lock.json" Outputs="$(WebFolder)node_modules\.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(WebFolder)" />
+    <Touch Files="$(WebFolder)node_modules\.package-lock.json" />
+  </Target>
+
+  <Target Name="BuildPage" BeforeTargets="BeforeBuild" DependsOnTargets="InstallWebPackages" Inputs="@(WebFile)" Outputs="wwwroot\index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(WebFolder)" />
+  </Target>
+
 </Project>

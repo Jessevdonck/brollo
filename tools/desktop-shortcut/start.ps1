@@ -20,11 +20,7 @@ if (Test-Brollo) {
 }
 
 try {
-    if (-not (Test-Path (Join-Path $project 'wwwroot\index.html'))) {
-        throw 'The search page is missing. The README explains how to build it.'
-    }
-
-    Write-Host 'Starting Brollo. The browser opens when it is ready.'
+    Write-Host 'Starting Brollo. The browser opens when it is ready. After an update, that can take a minute.'
 
     # Release, so a debug build in Visual Studio does not get in the way.
     dotnet build $project --configuration Release --verbosity quiet
