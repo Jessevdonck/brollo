@@ -29,6 +29,7 @@ The API listens on `http://localhost:5210`.
 | `GET /api/library` | The open folder, and the folders that were opened before |
 | `PUT /api/library` | Opens another folder: `{"folder": "C:\\path\\to\\photos"}`. Brollo starts again with that folder, which takes a moment |
 | `GET /api/folders?path=D:\photos` | The folders inside this one, or the places to start from without `path`. Only answers the computer that runs Brollo, just like opening a folder |
+| `POST /api/folders/pick?start=D:\photos` | Opens the folder window of Windows and answers with the chosen folder, or `null` after Cancel: `{"folder": "D:\\photos"}`. Elsewhere, the answer is 404. Only answers the computer that runs Brollo |
 | `GET /api/models` | The models that Brollo can download, which ones are there, and the progress of the download. `canSearch` tells whether the required models are there |
 | `POST /api/models` | Downloads models: `{"parts": ["places", "dutch"]}`. The required ones always come along. Brollo starts again when they are there. Only answers the computer that runs Brollo |
 | `DELETE /api/models/download` | Stops the download. The next one continues where it stopped. Only answers the computer that runs Brollo |

@@ -35,7 +35,15 @@ public sealed class ThumbnailCache(ThumbnailCreator creator, ThumbnailStore stor
                 return null;
             }
 
-            await WriteAsync(target, image, cancellationToken);
+            try
+            {
+                await WriteAsync(target, image, cancellationToken);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Such as a full disk. The image is still fine, so only the next request has to make it again.
+            }
+
             return new MemoryStream(image, writable: false);
         }
         finally

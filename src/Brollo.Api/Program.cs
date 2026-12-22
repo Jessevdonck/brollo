@@ -11,7 +11,7 @@ if (options.IsDesktopApp)
     if (OperatingSystem.IsWindows())
     {
         VelopackApp.Build()
-            .OnBeforeUninstallFastCallback(_ => DataRemover.AskAndRemove(options.ResolvedDataFolder))
+            .OnBeforeUninstallFastCallback(_ => DataRemover.AskAndRemove(options))
             .Run();
     }
 
