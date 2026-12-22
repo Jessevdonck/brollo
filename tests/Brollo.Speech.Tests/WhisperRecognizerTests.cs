@@ -19,6 +19,18 @@ public sealed class WhisperRecognizerTests
         AssertRecognizes(recognizer);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(40)]
+    [InlineData(1600)]
+    public void A_very_short_sound_has_no_text(int samples)
+    {
+        using var recognizer = CreateRecognizer();
+
+        Assert.Empty(recognizer.Recognize(new float[samples], Cancellation));
+    }
+
     [Fact]
     public void The_recognizer_still_works_after_stopping_early()
     {

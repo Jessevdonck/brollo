@@ -1,9 +1,16 @@
+using Brollo.Descriptions;
 using Brollo.Video;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Brollo.Indexing;
 
-public sealed class AnalysisRunner(MediaIndex index)
+public sealed class AnalysisRunner(MediaIndex index, ILogger? logger = null)
 {
+    // When this many files in a row fail for an unknown reason, the model is probably broken.
+    private const int MaxFailuresInARow = 5;
+
+    private readonly ILogger _logger = logger ?? NullLogger.Instance;
     private readonly AnalysisLog _log = new(index.Database);
 
     public IReadOnlyList<SkippedFile> Run(
@@ -17,6 +24,7 @@ public sealed class AnalysisRunner(MediaIndex index)
             .Where(file => analysis.Supports(file.Kind))
             .ToArray();
         var skipped = new List<SkippedFile>();
+        var failures = 0;
         onProgress?.Invoke(0, files.Length);
         try
         {
@@ -24,9 +32,29 @@ public sealed class AnalysisRunner(MediaIndex index)
             for (var i = 0; i < files.Length && shouldPause?.Invoke() != true; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (Analyze(analysis, folder, files[i], cancellationToken) is { } problem)
+                try
                 {
-                    skipped.Add(problem);
+                    if (Analyze(analysis, folder, files[i], cancellationToken) is { } problem)
+                    {
+                        skipped.Add(problem);
+                    }
+                    else
+                    {
+                        failures = 0;
+                    }
+                }
+                catch (Exception exception) when (!cancellationToken.IsCancellationRequested
+                    && exception is not DescriberUnavailableException)
+                {
+                    _logger.LogError(
+                        exception, "The analysis {Name} failed for {File}", analysis.Name, files[i].Path);
+                    skipped.Add(new SkippedFile(files[i].Path, exception.Message));
+                    if (++failures == MaxFailuresInARow)
+                    {
+                        _logger.LogError(
+                            "The analysis {Name} stopped, because {Count} files in a row failed", analysis.Name, failures);
+                        break;
+                    }
                 }
 
                 onProgress?.Invoke(i + 1, files.Length);

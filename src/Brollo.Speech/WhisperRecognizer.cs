@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Brollo.Video;
 using Whisper.net;
 
 namespace Brollo.Speech;
@@ -6,11 +7,16 @@ namespace Brollo.Speech;
 // Whisper.net uses the GPU through Vulkan and falls back to the CPU by itself.
 public sealed class WhisperRecognizer(string modelPath, bool useGpu = true) : ISpeechRecognizer
 {
+    // Whisper fails on the few samples that can be left at the end of a video. Nobody says a word in 0.1 seconds.
+    private const int MinSamples = AudioFormat.SampleRate / 10;
+
     private readonly WhisperFactory _factory = WhisperFactory.FromPath(
         modelPath, new WhisperFactoryOptions { UseGpu = useGpu });
 
     public IEnumerable<RecognizedText> Recognize(float[] samples, CancellationToken cancellationToken = default) =>
-        RecognizeAsync(samples, cancellationToken).ToBlockingEnumerable(CancellationToken.None);
+        samples.Length < MinSamples
+            ? []
+            : RecognizeAsync(samples, cancellationToken).ToBlockingEnumerable(CancellationToken.None);
 
     public void Dispose() => _factory.Dispose();
 

@@ -95,7 +95,7 @@ public sealed class IndexingWorker(
     // Can take hours, so a new scan goes first. After that, the analyses continue where they stopped.
     private List<SkippedFile> RunAnalyses(CancellationToken cancellationToken)
     {
-        var runner = new AnalysisRunner(index);
+        var runner = new AnalysisRunner(index, logger);
         var skipped = new List<SkippedFile>();
         foreach (var analysis in analyses)
         {
