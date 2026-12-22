@@ -75,6 +75,14 @@ test('stops a search that was cancelled', async (t) => {
   assert.deepEqual((await extension.ask('ping')).result, {});
 });
 
+test('ignores a line without a message', async (t) => {
+  const extension = start(t, await findFreePort());
+
+  extension.sendLine('null');
+
+  assert.deepEqual((await extension.ask('ping')).result, {});
+});
+
 function start(t, port) {
   const child = spawn(
     process.execPath,
@@ -83,11 +91,12 @@ function start(t, port) {
   );
   t.after(() => child.kill());
   const lines = readline.createInterface({ input: child.stdout });
-  const send = (message) =>
-    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
+  const sendLine = (line) => child.stdin.write(`${line}\n`);
+  const send = (message) => sendLine(JSON.stringify({ jsonrpc: '2.0', ...message }));
   let id = 0;
   return {
     send,
+    sendLine,
     async ask(method, params) {
       const answer = once(lines, 'line');
       send({ id: ++id, method, params });

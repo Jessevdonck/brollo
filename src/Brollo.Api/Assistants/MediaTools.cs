@@ -28,10 +28,8 @@ public sealed class MediaTools(
     private const int MaxPlaces = 200;
 
     [McpServerTool(Name = "search_media", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("""
-        Searches the user's own photos and videos by what they show and by what is said in them. Give a query,
-        filters, or both. Without a query, the newest files come first.
-        """)]
+    [Description("Searches the user's own photos and videos by what they show and by what is said in them. "
+        + "Give a query, filters, or both. Without a query, the newest files come first.")]
     public IReadOnlyList<FoundMedia> Search(
         [Description("What to look for in plain English, such as \"hiking in the forest\". Can contain names from list_people.")] string? query = null,
         [Description("Only files with all these people. The ids come from list_people.")] long[]? personIds = null,
@@ -68,10 +66,8 @@ public sealed class MediaTools(
             .Select(person => new NamedPerson(person.Id, person.Name!, person.FileCount))];
 
     [McpServerTool(Name = "list_places", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("""
-        Lists the countries, regions and cities where the user's photos and videos were made, the ones with the most
-        files first.
-        """)]
+    [Description("Lists the countries, regions and cities where the user's photos and videos were made, "
+        + "the ones with the most files first.")]
     public IReadOnlyList<PlaceCount> ListPlaces(
         [Description("The most places to return, 200 at most.")] int limit = 50) =>
         limit is >= 1 and <= MaxPlaces

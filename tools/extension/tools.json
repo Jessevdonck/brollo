@@ -1,7 +1,7 @@
 [
   {
     "name": "search_media",
-    "description": "Searches the user's own photos and videos by what they show and by what is said in them. Give a query,\nfilters, or both. Without a query, the newest files come first.",
+    "description": "Searches the user's own photos and videos by what they show and by what is said in them. Give a query, filters, or both. Without a query, the newest files come first.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -59,7 +59,7 @@
   },
   {
     "name": "list_places",
-    "description": "Lists the countries, regions and cities where the user's photos and videos were made, the ones with the most\nfiles first.",
+    "description": "Lists the countries, regions and cities where the user's photos and videos were made, the ones with the most files first.",
     "inputSchema": {
       "type": "object",
       "properties": {

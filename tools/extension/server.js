@@ -134,12 +134,12 @@ async function receive(line) {
     return;
   }
 
-  if (message.method === 'notifications/cancelled') {
+  if (message?.method === 'notifications/cancelled') {
     running.get(message.params?.requestId)?.abort();
     return;
   }
 
-  if (message.id === undefined || !message.method) {
+  if (!message?.method || message.id === undefined) {
     return;
   }
 

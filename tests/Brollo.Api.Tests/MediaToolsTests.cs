@@ -86,6 +86,16 @@ public sealed class MediaToolsTests(ApiFactory factory) : IClassFixture<ApiFacto
     }
 
     [Fact]
+    public async Task A_date_is_not_described_as_one_with_a_time_zone()
+    {
+        await using var assistant = await Connect();
+
+        var tools = await assistant.ListToolsAsync(cancellationToken: Cancellation);
+
+        Assert.DoesNotContain("date-time", string.Concat(tools.Select(tool => tool.ReturnJsonSchema?.GetRawText())));
+    }
+
+    [Fact]
     public async Task The_extension_knows_the_same_tools()
     {
         await using var assistant = await Connect();
@@ -100,7 +110,6 @@ public sealed class MediaToolsTests(ApiFactory factory) : IClassFixture<ApiFacto
             Assert.Equal(tool.Description, copy["description"]!.GetValue<string>());
             Assert.True(JsonNode.DeepEquals(JsonNode.Parse(tool.JsonSchema.GetRawText()), copy["inputSchema"]));
         });
-        Assert.DoesNotContain("date-time", string.Concat(tools.Select(tool => tool.ReturnJsonSchema?.GetRawText())));
 
         static string SourceFolder([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
     }
