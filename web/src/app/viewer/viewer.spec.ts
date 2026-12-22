@@ -75,7 +75,9 @@ describe('Viewer', () => {
   it('starts a video at its best moment and lists the moments in order', async () => {
     const { element } = await open(1);
 
-    expect(element.querySelector('video')?.getAttribute('src')).toBe('/api/files/2/content#t=40');
+    expect(element.querySelector('video')?.getAttribute('src')).toBe(
+      '/api/files/2/content?v=2#t=40',
+    );
     const labels = [...element.querySelectorAll('li')].map((item) => item.textContent?.trim());
     expect(labels).toEqual(['0:10', '0:40']);
   });
