@@ -24,7 +24,10 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Install FFmpeg
-        run: choco install ffmpeg --yes --no-progress
+        # Chocolatey puts a launcher on the PATH. Stopping that one leaves the real FFmpeg running.
+        run: |
+          choco install ffmpeg --yes --no-progress
+          "$env:ChocolateyInstall\lib\ffmpeg\tools\ffmpeg\bin" >> $env:GITHUB_PATH
       - name: Build
         run: dotnet build
       - name: Test the app
