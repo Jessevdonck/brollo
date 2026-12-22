@@ -18,4 +18,24 @@ public class ModelEmbedderTests
 
         Assert.Equal(before, embedder.EmbedImages(images));
     }
+
+    [Fact]
+    public void A_text_model_that_did_not_load_is_tried_again()
+    {
+        var folder = Directory.CreateTempSubdirectory("brollo-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "image-encoder.onnx"), "");
+            using var embedder = new ModelEmbedder(folder, useGpu: false, NullLogger<ModelEmbedder>.Instance);
+            Assert.Throws<FileNotFoundException>(() => embedder.EmbedText("a dog"));
+
+            File.WriteAllText(Path.Combine(folder, "tokenizer.model"), "damaged");
+
+            Assert.IsNotType<FileNotFoundException>(Record.Exception(() => embedder.EmbedText("a dog")));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

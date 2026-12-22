@@ -74,6 +74,14 @@ public sealed class ThumbnailCacheTests : IDisposable
     }
 
     [Fact]
+    public async Task A_thumbnail_that_can_not_be_stored_is_still_shown()
+    {
+        File.WriteAllText(_options.ThumbnailFolder, "a file where the folder should be");
+
+        Assert.NotEmpty(await ReadThumbnail(Save("a.png", modifiedTicks: 1)));
+    }
+
+    [Fact]
     public async Task Requests_for_the_same_new_thumbnail_can_run_at_the_same_time()
     {
         for (var round = 0; round < 25; round++)

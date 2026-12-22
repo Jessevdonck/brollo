@@ -40,20 +40,40 @@ public sealed class DesktopTests : IDisposable
     [Fact]
     public void Only_the_files_of_Brollo_are_removed()
     {
-        foreach (var name in new[] { "folders.json", "index/a.db", "models/image/b.onnx", "holiday.jpg" })
+        const string index = "0123456789ABCDEF";
+        const string model = "siglip2-base-patch16-224";
+        string[] own =
+        [
+            "folders.json", "log.txt", $"index/{index}.db", $"index/{index}.db-wal", $"index/{index}.v6.backup",
+            $"index/{index}.thumbnails/01/a.jpg", $"models/{model}/text-encoder.onnx",
+            $"models/{model}/image-encoder.onnx.01234567.part", "models/whisper-large-v3-turbo/speech.bin",
+            "models/places/cities1000.txt",
+        ];
+        string[] others =
+        [
+            "holiday.jpg", "index/notes.txt", "index/work/plan.db", "models/llama/model.gguf", $"models/{model}/my-notes.txt",
+        ];
+        var data = Path.Combine(_root, "data");
+        foreach (var name in own.Concat(others))
         {
-            var path = Path.Combine(_root, "data", name);
+            var path = Path.Combine(data, name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, "");
         }
 
-        DataRemover.Remove(Path.Combine(_root, "data"));
+        var models = DataRemover.FindModels(
+            new LibraryOptions { ModelFolder = $"models/{model}", ModelCatalog = "models.json" }, data);
+        DataRemover.Remove(data, models);
 
-        var left = Assert.Single(Directory.GetFileSystemEntries(Path.Combine(_root, "data")));
-        Assert.Equal("holiday.jpg", Path.GetFileName(left));
-        File.Delete(left);
-        DataRemover.Remove(Path.Combine(_root, "data"));
-        Assert.False(Directory.Exists(Path.Combine(_root, "data")));
+        var left = Directory.GetFiles(data, "*", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(data, path).Replace('\\', '/'));
+        Assert.Equal(others.Order(), left.Order());
+        Assert.False(Directory.Exists(Path.Combine(data, "models", "places")));
+
+        Directory.Delete(data, recursive: true);
+        Directory.CreateDirectory(Path.Combine(data, "index"));
+        DataRemover.Remove(data, models);
+        Assert.False(Directory.Exists(data));
     }
 
     private static void Write(string path, string message)

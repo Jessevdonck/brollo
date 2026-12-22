@@ -9,8 +9,10 @@ public sealed class ModelEmbedder : IMediaEmbedder, IDisposable
     // Loading a model takes seconds, and the image encoder is only needed when something changed.
     private readonly Lock _imageLock = new();
     private readonly Func<IImageEncoder> _createImageEncoder;
-    private readonly Lazy<TextEncoder> _texts;
+    private readonly Lock _textLock = new();
+    private readonly Func<TextEncoder> _createTextEncoder;
     private IImageEncoder? _images;
+    private TextEncoder? _texts;
 
     public ModelEmbedder(string modelFolder, bool useGpu, ILogger<ModelEmbedder> logger)
     {
@@ -25,9 +27,9 @@ public sealed class ModelEmbedder : IMediaEmbedder, IDisposable
             ? new FallbackImageEncoder(
                 () => ImageEncoder.CreateOnGpu(imageModel), () => new ImageEncoder(imageModel), logger)
             : new ImageEncoder(imageModel);
-        _texts = new(() => new TextEncoder(
+        _createTextEncoder = () => new TextEncoder(
             Path.Combine(modelFolder, "text-encoder.onnx"),
-            new TextTokenizer(Path.Combine(modelFolder, "tokenizer.model"))));
+            new TextTokenizer(Path.Combine(modelFolder, "tokenizer.model")));
     }
 
     public float[][] EmbedImages(float[][] images)
@@ -38,7 +40,7 @@ public sealed class ModelEmbedder : IMediaEmbedder, IDisposable
         }
     }
 
-    public float[] EmbedText(string text) => _texts.Value.Embed(text);
+    public float[] EmbedText(string text) => GetTextEncoder().Embed(text);
 
     public void UnloadImageModel()
     {
@@ -52,9 +54,15 @@ public sealed class ModelEmbedder : IMediaEmbedder, IDisposable
     public void Dispose()
     {
         UnloadImageModel();
-        if (_texts.IsValueCreated)
+        _texts?.Dispose();
+    }
+
+    // Not a Lazy, because that one also remembers a failure. Then every search would fail until the next start.
+    private TextEncoder GetTextEncoder()
+    {
+        lock (_textLock)
         {
-            _texts.Value.Dispose();
+            return _texts ??= _createTextEncoder();
         }
     }
 }
