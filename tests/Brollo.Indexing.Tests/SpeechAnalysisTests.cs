@@ -111,6 +111,45 @@ public sealed class SpeechAnalysisTests : IDisposable
     }
 
     [Fact]
+    public void An_unexpected_error_does_not_stop_the_other_files()
+    {
+        Add("a.mp4", "first");
+        Add("b.mp4", "second");
+        _fake.Error = path => path.EndsWith("a.mp4", StringComparison.Ordinal)
+            ? new InvalidOperationException("Failed.")
+            : null;
+
+        Assert.Equal(new SkippedFile("a.mp4", "Failed."), Assert.Single(Run()));
+
+        Assert.Equal(["b.mp4"], Find("second"));
+        _fake.Error = _ => null;
+        Assert.Empty(Run());
+        Assert.Equal(["a.mp4"], Find("first"));
+    }
+
+    [Fact]
+    public void Many_unexpected_errors_in_a_row_stop_the_analysis()
+    {
+        for (var i = 0; i < 9; i++)
+        {
+            Add($"{i}.mp4", "hello");
+        }
+
+        _fake.Error = path => path.EndsWith("3.mp4", StringComparison.Ordinal)
+            ? null
+            : new InvalidOperationException("Failed.");
+
+        Assert.Equal(8, Run().Count);
+        Assert.Equal(9, _fake.Read.Count);
+
+        _fake.Read.Clear();
+        _fake.Error = _ => new InvalidOperationException("Failed.");
+        Assert.Equal(5, Run().Count);
+        Assert.Equal(5, _fake.Read.Count);
+        Assert.True(_fake.IsDisposed);
+    }
+
+    [Fact]
     public void Removed_files_are_no_longer_found()
     {
         Add("a.mp4", "hello");
