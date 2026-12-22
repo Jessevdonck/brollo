@@ -3,6 +3,7 @@ using Brollo.Api.Thumbnails;
 using Brollo.Indexing;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Net.Http.Headers;
 
 namespace Brollo.Api.Endpoints;
 
@@ -22,14 +23,19 @@ internal static class FileEndpoints
         api.MapPost("/files/{id:long}/show", ShowInFolder).AddEndpointFilter<LocalOnlyFilter>();
     }
 
-    private static Results<PhysicalFileHttpResult, NotFound> GetContent(long id, MediaLocator locator)
+    private static Results<PhysicalFileHttpResult, NotFound> GetContent(
+        long id, MediaLocator locator, HttpResponse response)
     {
         if (locator.Find(id) is not var (file, path))
         {
             return TypedResults.NotFound();
         }
 
-        return TypedResults.PhysicalFile(path, GetContentType(file), enableRangeProcessing: true);
+        // The date alone is not enough: in another folder, the same id can belong to an older file.
+        response.Headers.CacheControl = "private, no-cache";
+        var current = new FileInfo(path);
+        var version = new EntityTagHeaderValue($"\"{current.LastWriteTimeUtc.Ticks:x}-{current.Length:x}\"");
+        return TypedResults.PhysicalFile(path, GetContentType(file), enableRangeProcessing: true, entityTag: version);
     }
 
     // A video can have the name of a photo. A browser does not play it with the type of a photo.

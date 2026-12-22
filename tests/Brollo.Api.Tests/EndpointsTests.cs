@@ -130,6 +130,28 @@ public sealed class EndpointsTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
+    public async Task Browsers_do_not_show_a_file_from_another_folder_with_the_same_id()
+    {
+        await WaitForScan();
+        var id = factory.Services.GetRequiredService<MediaIndex>().GetFrames()
+            .Single(frame => frame.Path == "red.png").FileId;
+        var first = await _client.GetAsync($"/api/files/{id}/content", Cancellation);
+
+        // A browser sends both, and the file from the other folder can be newer than this one.
+        async Task<HttpStatusCode> Ask(string version, DateTimeOffset modified)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/files/{id}/content");
+            request.Headers.TryAddWithoutValidation("If-None-Match", version);
+            request.Headers.IfModifiedSince = modified;
+            return (await _client.SendAsync(request, Cancellation)).StatusCode;
+        }
+
+        Assert.True(first.Headers.CacheControl?.NoCache);
+        Assert.Equal(HttpStatusCode.NotModified, await Ask(first.Headers.ETag!.Tag, DateTimeOffset.UtcNow));
+        Assert.Equal(HttpStatusCode.OK, await Ask("\"other\"", DateTimeOffset.UtcNow));
+    }
+
+    [Fact]
     public async Task People_can_get_a_name_and_their_faces_can_be_moved()
     {
         await WaitForScan();
