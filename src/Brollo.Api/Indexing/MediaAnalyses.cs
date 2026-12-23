@@ -32,6 +32,10 @@ public sealed partial class MediaAnalyses(
     // On a slow computer, one answer can take minutes.
     private static readonly TimeSpan DescriptionTimeout = TimeSpan.FromMinutes(15);
 
+    // Not Environment.ProcessPath, because that is another program in the tests and with "dotnet Brollo.Api.dll".
+    private static readonly string AppPath = Path.Combine(
+        AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "Brollo.Api.exe" : "Brollo.Api");
+
     private OllamaServer? _ollama;
 
     // The fastest ones go first.
@@ -83,7 +87,10 @@ public sealed partial class MediaAnalyses(
         }
 
         var name = Path.GetFileName(Path.GetDirectoryName(path))!;
-        return new SpeechAnalysis(speech, audioReader, name, () => new WhisperRecognizer(path, options.Value.UseGpu));
+        return new SpeechAnalysis(speech, audioReader, name, () => new FallbackRecognizer(
+            useGpu => new SpeechProcess(AppPath, [SpeechHost.Argument, path, useGpu.ToString()]),
+            options.Value.UseGpu,
+            LogSpeechFallback));
     }
 
     private IMediaAnalysis? CreateDescriptionAnalysis()
@@ -104,6 +111,9 @@ public sealed partial class MediaAnalyses(
         var describer = new OllamaDescriber(client, _ollama, model);
         return new DescriptionAnalysis(index, descriptions, stillReader, model, describer);
     }
+
+    [LoggerMessage(LogLevel.Warning, "Speech is recognized on the CPU, because the graphics card failed. {Reason}")]
+    private partial void LogSpeechFallback(string reason);
 
     [LoggerMessage(LogLevel.Warning, "{Subject} can't be searched, because files are missing at {Path}. See docs/optional-features.md.")]
     private partial void LogMissingFiles(string subject, string path);
