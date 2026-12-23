@@ -23,6 +23,17 @@ public sealed class FfmpegFrameReaderTests : IDisposable
     }
 
     [Fact]
+    public void A_video_is_read_without_the_graphics_card_when_that_fails()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The replacement for FFmpeg is a batch file.");
+        _sample.Create();
+        var ffmpeg = Path.ChangeExtension(Video, ".cmd");
+        File.WriteAllText(ffmpeg, "@echo %* | %SystemRoot%\\System32\\find.exe \"hwaccel\" >nul && exit /b 1\r\n@ffmpeg %*\r\n");
+
+        Assert.Equal(8, new FfmpegFrameReader(ffmpeg, Size).Read(Video, Cancellation).Count());
+    }
+
+    [Fact]
     public void Stopping_early_ends_the_process()
     {
         _sample.Create();
