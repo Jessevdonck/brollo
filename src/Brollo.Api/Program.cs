@@ -1,7 +1,14 @@
 using Brollo.Api;
 using Brollo.Api.Desktop;
 using Brollo.Api.Folders;
+using Brollo.Speech;
 using Velopack;
+
+if (args is [SpeechHost.Argument, var modelPath, var useGpu])
+{
+    SpeechHost.Run(modelPath, bool.Parse(useGpu));
+    return;
+}
 
 var settings = BrolloApp.CreateBuilder(args).Configuration;
 var options = BrolloApp.ReadOptions(settings);
