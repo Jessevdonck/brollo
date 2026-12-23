@@ -1,7 +1,7 @@
 # Third-party notices
 
 Brollo itself has the [MIT license](LICENSE). It uses the work below, which keeps its own license. Except for the
-test files and the screenshot, none of it is in this repository: it is downloaded when you build or set up Brollo.
+test files and screenshots, none of it is in this repository: it is downloaded when you build or set up Brollo.
 
 ## Models and data
 
@@ -42,8 +42,9 @@ test files and the screenshot, none of it is in this repository: it is downloade
 
 Building the page also writes the full license texts of its libraries to `3rdpartylicenses.txt`.
 
-## Test files and screenshot
+## Test files and screenshots
 
-- [Test photos](tests/reference/images/SOURCES.md), also in the screenshot: CC0
+- [Test photos](tests/reference/images/SOURCES.md), also in the screenshots: CC0
+- [Video in the search recording](https://archive.org/details/20240721-174621): CC0
 - [Test portraits](tests/reference/faces/SOURCES.md): public domain
 - [Test recording](tests/reference/audio/SOURCES.md): public domain

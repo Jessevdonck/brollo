@@ -1,5 +1,6 @@
 * text=auto
 *.jpg binary
 *.png binary
+*.gif binary
 tests/reference/reference.json linguist-generated -diff
 *.wav binary
