@@ -17,7 +17,10 @@ Find any moment in your own photos and videos by typing what you remember, all o
 
 [![Download for Windows](docs/download.svg)](../../releases/latest)
 
-![The search bar above a grid of photos](docs/screenshots/library.jpg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/library.jpg">
+  <img src="docs/screenshots/search.gif" alt="Typing &quot;blowing out candles&quot; finds a video and opens it at that moment">
+</picture>
 
 </div>
 
