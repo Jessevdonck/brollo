@@ -14,6 +14,7 @@ public sealed class FfmpegFrameReader(
     }
 
     // Without a working graphics card, such as in some virtual machines, FFmpeg can crash instead of using the CPU.
+    // Windows can keep it open for a while after that, for an error report.
     private IEnumerable<byte[]> ReadPixels(string path, int frameSize, CancellationToken cancellationToken)
     {
         var frames = ReadPixels(path, frameSize, ["-hwaccel", "auto"], cancellationToken).GetEnumerator();
@@ -22,7 +23,7 @@ public sealed class FfmpegFrameReader(
         {
             hasFrame = frames.MoveNext();
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
             frames = ReadPixels(path, frameSize, [], cancellationToken).GetEnumerator();
             hasFrame = frames.MoveNext();
