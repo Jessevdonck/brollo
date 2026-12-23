@@ -39,7 +39,7 @@ public sealed class SpeechProcess : ISpeechRecognizer
         {
             cancellationToken.ThrowIfCancellationRequested();
             _process.WaitForExit();
-            throw new IOException($"The speech model stopped: {_lastError}", exception);
+            throw new SpeechFailedException($"The speech model stopped: {_lastError}", exception);
         }
     }
 

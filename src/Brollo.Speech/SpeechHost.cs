@@ -9,9 +9,23 @@ public static class SpeechHost
 
     public static void Run(string modelPath, bool useGpu)
     {
-        using var input = Console.OpenStandardInput();
-        using var output = Console.OpenStandardOutput();
-        using var blocks = new BlockingCollection<float[]>();
+        try
+        {
+            Recognize(modelPath, useGpu);
+        }
+        catch (Exception exception)
+        {
+            // Brollo shows the last line.
+            Console.Error.WriteLine(exception.Message.ReplaceLineEndings(" "));
+            Environment.Exit(1);
+        }
+    }
+
+    private static void Recognize(string modelPath, bool useGpu)
+    {
+        var input = Console.OpenStandardInput();
+        var output = Console.OpenStandardOutput();
+        var blocks = new BlockingCollection<float[]>();
 
         // Reading on another thread also ends this process during the work, when Brollo is gone.
         new Thread(() =>

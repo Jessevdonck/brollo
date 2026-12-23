@@ -154,6 +154,22 @@ public sealed class SpeechAnalysisTests : IDisposable
     }
 
     [Fact]
+    public void A_broken_speech_model_stops_the_analysis()
+    {
+        for (var i = 0; i < 9; i++)
+        {
+            Add($"{i}.mp4", "hello");
+        }
+
+        var analysis = new SpeechAnalysis(_speech, _fake, "small", () => new FallbackRecognizer(
+            _ => throw new SpeechFailedException("Broken model."), useGpu: true, _ => { }, TimeProvider.System));
+        var skipped = new AnalysisRunner(_index).Run(analysis, _root, cancellationToken: Cancellation);
+
+        Assert.Equal(5, skipped.Count);
+        Assert.All(skipped, file => Assert.Equal("Broken model.", file.Reason));
+    }
+
+    [Fact]
     public void Removed_files_are_no_longer_found()
     {
         Add("a.mp4", "hello");

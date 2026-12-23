@@ -8,7 +8,7 @@ public sealed class SpeechProcessTests
         Assert.SkipUnless(OperatingSystem.IsWindows(), "The replacement for the speech model is a Windows command.");
         using var recognizer = new SpeechProcess("cmd.exe", ["/c", "echo out of memory>&2"]);
 
-        var exception = Assert.Throws<IOException>(
+        var exception = Assert.Throws<SpeechFailedException>(
             () => recognizer.Recognize([1, 2], TestContext.Current.CancellationToken));
 
         Assert.Equal("The speech model stopped: out of memory", exception.Message);

@@ -90,7 +90,8 @@ public sealed partial class MediaAnalyses(
         return new SpeechAnalysis(speech, audioReader, name, () => new FallbackRecognizer(
             useGpu => new SpeechProcess(AppPath, [SpeechHost.Argument, path, useGpu.ToString()]),
             options.Value.UseGpu,
-            LogSpeechFallback));
+            LogSpeechFallback,
+            TimeProvider.System));
     }
 
     private IMediaAnalysis? CreateDescriptionAnalysis()
@@ -112,7 +113,7 @@ public sealed partial class MediaAnalyses(
         return new DescriptionAnalysis(index, descriptions, stillReader, model, describer);
     }
 
-    [LoggerMessage(LogLevel.Warning, "Speech is recognized on the CPU, because the graphics card failed. {Reason}")]
+    [LoggerMessage(LogLevel.Warning, "Speech is recognized on the CPU for a while, because the graphics card failed. {Reason}")]
     private partial void LogSpeechFallback(string reason);
 
     [LoggerMessage(LogLevel.Warning, "{Subject} can't be searched, because files are missing at {Path}. See docs/optional-features.md.")]
