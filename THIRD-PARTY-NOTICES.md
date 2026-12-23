@@ -31,6 +31,7 @@ test files and screenshots, none of it is in this repository: it is downloaded w
 | [.NET, ASP.NET Core, Microsoft.Data.Sqlite and Microsoft.ML.Tokenizers](https://github.com/dotnet), © Microsoft Corporation | MIT |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime), © Microsoft Corporation | MIT |
 | [DirectML](https://www.nuget.org/packages/Microsoft.AI.DirectML), © Microsoft Corporation | [Microsoft license](https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License), not open source |
+| [Visual C++ runtime](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files), © Microsoft Corporation | [Microsoft license](https://learn.microsoft.com/visualstudio/releases/2026/redistribution), not open source. Only in the installer |
 | [Magick.NET](https://github.com/dlemstra/Magick.NET), © Dirk Lemstra | [Apache 2.0](licenses/Apache-2.0.txt). Contains ImageMagick and other libraries, some under the LGPL, listed in the `Notice.txt` of the package |
 | [Model Context Protocol C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), © Model Context Protocol a Series of LF Projects, LLC | [Apache 2.0](licenses/Apache-2.0.txt) |
 | [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw), © 2014-2024 SourceGear, LLC | [Apache 2.0](licenses/Apache-2.0.txt). Contains [SQLite](https://sqlite.org/copyright.html), public domain |

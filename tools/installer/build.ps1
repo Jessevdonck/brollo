@@ -16,10 +16,25 @@ $ffmpegName = 'ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-9.1'
 $ffmpegUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/$ffmpegName.zip"
 $ffmpegHash = 'b6542fbb6d391bab3c52f77210e2403b3804b90241c3099f8497d8f4ca772536'
 
+# The Visual C++ runtime, from the package that Visual Studio installs. Without it, a new Windows can not load the models.
+$runtimeUrl = 'https://download.visualstudio.microsoft.com/download/pr/3984a6ef-2ffc-4c07-962e-bf9e9b862819/24a1c8dba0376d9b008ac2ba430d13c06664fc6f163511fd7866485030e289af/Microsoft.VC.14.51.CRT.Redist.X64.base.vsix'
+$runtimeHash = '24a1c8dba0376d9b008ac2ba430d13c06664fc6f163511fd7866485030e289af'
+
 function Invoke-Tool([string]$Command, [string[]]$Arguments) {
     & $Command @Arguments
     if ($LASTEXITCODE -ne 0) {
         throw "$Command $($Arguments[0]) failed."
+    }
+}
+
+function Get-Download([string]$Url, [string]$Hash, [string]$Path) {
+    if (-not (Test-Path $Path)) {
+        Invoke-WebRequest $Url -OutFile $Path -UseBasicParsing
+    }
+
+    if ((Get-FileHash $Path -Algorithm SHA256).Hash -ne $Hash) {
+        Remove-Item $Path
+        throw "The download of $(Split-Path $Path -Leaf) is damaged. Try again."
     }
 }
 
@@ -54,15 +69,7 @@ Copy-Item (Join-Path $directMl 'bin\x64-win\DirectML.dll') $app
 
 $cache = New-Item (Join-Path $artifacts 'cache') -ItemType Directory -Force
 $ffmpegZip = Join-Path $cache "$ffmpegName.zip"
-if (-not (Test-Path $ffmpegZip)) {
-    Invoke-WebRequest $ffmpegUrl -OutFile $ffmpegZip -UseBasicParsing
-}
-
-if ((Get-FileHash $ffmpegZip -Algorithm SHA256).Hash -ne $ffmpegHash) {
-    Remove-Item $ffmpegZip
-    throw 'The download of FFmpeg is damaged. Try again.'
-}
-
+Get-Download $ffmpegUrl $ffmpegHash $ffmpegZip
 $ffmpeg = Join-Path $cache $ffmpegName
 if (-not (Test-Path $ffmpeg)) {
     Expand-Archive $ffmpegZip $cache
@@ -70,6 +77,20 @@ if (-not (Test-Path $ffmpeg)) {
 
 New-Item (Join-Path $app 'ffmpeg') -ItemType Directory | Out-Null
 Copy-Item (Join-Path $ffmpeg 'bin\ffmpeg.exe') (Join-Path $app 'ffmpeg')
+
+$runtimeZip = Join-Path $cache 'visual-c-runtime-14.51.zip'
+Get-Download $runtimeUrl $runtimeHash $runtimeZip
+$runtime = Join-Path $cache 'visual-c-runtime-14.51'
+if (-not (Test-Path $runtime)) {
+    Expand-Archive $runtimeZip $runtime
+}
+
+$redist = Join-Path $runtime 'Contents\VC\Redist\MSVC\14.51.36231\x64'
+foreach ($name in 'msvcp140', 'msvcp140_1', 'vcruntime140', 'vcruntime140_1') {
+    Copy-Item (Join-Path $redist "Microsoft.VC145.CRT\$name.dll") $app
+}
+
+Copy-Item (Join-Path $redist 'Microsoft.VC145.OpenMP\vcomp140.dll') $app
 
 New-Item (Join-Path $app 'licenses') -ItemType Directory | Out-Null
 Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'THIRD-PARTY-NOTICES.md') $app
@@ -102,7 +123,7 @@ try {
     Invoke-Tool dotnet @(
         'vpk', 'pack', '--packId', 'BrolloApp', '--packTitle', 'Brollo', '--packAuthors', 'Brollo',
         '--packVersion', $Version, '--packDir', $app, '--runtime', 'win-x64', '--mainExe', 'Brollo.Api.exe',
-        '--icon', (Join-Path $PSScriptRoot 'brollo.ico'), '--framework', 'vcredist143-x64',
+        '--icon', (Join-Path $PSScriptRoot 'brollo.ico'),
         '--outputDir', $output, '--noPortable')
 
     # The website uses the name with the version. The other name gives a link that always has the latest version.

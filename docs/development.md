@@ -104,8 +104,8 @@ This makes the installer for Windows in `artifacts/installer`:
 powershell -ExecutionPolicy Bypass -File tools/installer/build.ps1 -Version 0.1.0
 ```
 
-It downloads FFmpeg (178 MB) and the tool that packs the installer (147 MB) once. Keep the files of the version before it
-in the folder, so the update to the new version stays small.
+It downloads FFmpeg (178 MB), the Visual C++ runtime (3 MB) and the tool that packs the installer (147 MB) once. Keep
+the files of the version before it in the folder, so the update to the new version stays small.
 
 For a release, upload the files of the new version in `artifacts/installer` to the newest release on GitHub, together
 with `Brollo.mcpb` from [the extension](#make-the-extension). The website links to `Brollo-Setup-<version>.exe` and
