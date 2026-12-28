@@ -32,7 +32,7 @@ Find any moment in your own photos and videos by typing what you remember, all o
 
 ## On a Mac
 
-Brollo needs an Apple chip (M1 or newer) and macOS 14 or later. Open `Brollo.dmg` and drag Brollo to **Applications**.
+Brollo needs an Apple chip (M1 or newer) and macOS 15 or later. Open `Brollo.dmg` and drag Brollo to **Applications**.
 macOS blocks it the first time, because Apple has not checked it. Open it once, choose **Done**, then open
 **System Settings** > **Privacy & Security**, scroll down and choose **Open Anyway**.
 

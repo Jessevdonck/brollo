@@ -14,7 +14,7 @@ if [ -f "$output/ffmpeg" ]; then
     exit
 fi
 
-export MACOSX_DEPLOYMENT_TARGET=14.0
+export MACOSX_DEPLOYMENT_TARGET=15.0
 work=$(mktemp -d)
 cd "$work"
 
