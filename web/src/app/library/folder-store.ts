@@ -31,7 +31,7 @@ export class FolderStore {
 
   readonly canPick = computed(() => this.library()?.canPickFolder ?? false);
 
-  // Opens the window of Windows. Returns null when it was closed without a choice.
+  // Opens the folder window of Windows or macOS. Returns null when it was closed without a choice.
   async pick(): Promise<string | null> {
     const start = this.current();
     const choice = await firstValueFrom(

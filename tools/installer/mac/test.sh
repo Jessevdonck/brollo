@@ -105,6 +105,10 @@ get search --data-urlencode "query=ask not what your country can do for you" |
 echo "OK: spoken words find talk.mp4"
 [ "$(get search --data-urlencode 'query=photo' --data-urlencode limit=200 | jq '[.[] | select(.path | contains("photoslibrary"))] | length')" = 0 ] ||
     fail "The library of Photos is scanned"
+answer=$(echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_media","arguments":{"query":"a cat"}}}' |
+    node "$root/tools/extension/server.js")
+[[ $answer == *cat.jpg* ]] || fail "The extension for an AI assistant answers $answer"
+echo "OK: the extension for an AI assistant finds cat.jpg"
 wait_for "The update is downloaded" 60 grep -q "is installed when Brollo stops" "$data/log.txt"
 
 open "$app"
@@ -120,3 +124,11 @@ wait_for "The new version starts" 60 runs
 wait_for "The new version has the photos" 60 finds "a cat" cat.jpg
 osascript -e 'quit app "Brollo"'
 wait_for "The new version stops" 60 is_stopped
+
+open --env Library__UpdateUrl= "$app"
+wait_for "Brollo starts again" 60 runs
+curl --silent --request POST "$api/folders/pick" > /dev/null &
+sleep 5
+screencapture -x "$shots/folder-window.png"
+osascript -e 'quit app "Brollo"' &
+wait_for "Brollo stops while the folder window is open" 30 is_stopped

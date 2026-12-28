@@ -56,8 +56,7 @@ public static class MediaScanner
                 // Links can loop back to a parent. OneDrive folders are reparse points without a link target.
                 if (entry is DirectoryInfo subfolder)
                 {
-                    if (subfolder.LinkTarget is null
-                        && !subfolder.Extension.Equals(PhotosLibrary, StringComparison.OrdinalIgnoreCase))
+                    if (subfolder.LinkTarget is null && !IsPhotosLibrary(subfolder))
                     {
                         pending.Push(subfolder);
                     }
@@ -73,6 +72,9 @@ public static class MediaScanner
         files.Sort((a, b) => string.CompareOrdinal(a.Path, b.Path));
         return new ScanResult(files, unreadable);
     }
+
+    private static bool IsPhotosLibrary(DirectoryInfo folder) =>
+        OperatingSystem.IsMacOS() && folder.Extension.Equals(PhotosLibrary, StringComparison.OrdinalIgnoreCase);
 
     private static string RelativePath(string root, FileSystemInfo entry) =>
         Path.GetRelativePath(root, entry.FullName).Replace(Path.DirectorySeparatorChar, '/');

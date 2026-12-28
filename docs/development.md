@@ -12,8 +12,8 @@ node --test tools/extension/server.test.js
 
 In Windows PowerShell, type `npm.cmd` instead of `npm`. Tests that need a model are skipped when it is not in `models/`.
 
-GitHub runs these tests on Windows and macOS for every pull request and every change of `main`, without the models. Only make a release from
-a version that passed, and run the tests with the models before it.
+GitHub runs these tests on Windows and macOS for every pull request and every change of `main`, without the models. Only
+make a release from a version that passed, and run the tests with the models before it.
 
 ## Search from the console
 

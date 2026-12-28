@@ -2,7 +2,8 @@
 # Makes the app for Macs with an Apple chip in artifacts/mac. Example: build.sh 0.1.0
 set -euo pipefail
 
-version=${1:?Give a version, such as 0.1.0}
+version=${1:-}
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Give a version, such as 0.1.0" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 output=${2:-$root/artifacts/mac}

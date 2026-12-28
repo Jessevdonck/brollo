@@ -5,7 +5,8 @@ using System.Text.Json;
 
 namespace Brollo.Api.Desktop;
 
-// Replaces the console window: an icon next to the clock, or in the menu bar of a Mac, shows that Brollo runs, and a message why it could not start.
+// Replaces the console window: an icon next to the clock, or in the menu bar of a Mac, shows that Brollo runs,
+// and a message why it could not start.
 public static partial class DesktopApp
 {
     private const uint ErrorIcon = 0x10;
@@ -33,7 +34,7 @@ public static partial class DesktopApp
             var updater = new AppUpdater(options.UpdateUrl, log.CreateLogger(nameof(AppUpdater)));
             _ = updater.KeepDownloading();
             using var quit = new CancellationTokenSource();
-            using var icon = CreateIcon(() => OpenPage(address), quit.Cancel);
+            using var icon = ShowIcon(() => OpenPage(address), quit.Cancel);
             var app = run(log, quit.Token);
             await OpenPageWhenReady(address, openPage, app);
             await app;
@@ -48,11 +49,12 @@ public static partial class DesktopApp
     public static bool Ask(string question) =>
         OperatingSystem.IsWindows() && MessageBox(0, question, "Brollo", QuestionWithNoAsDefault) == Yes;
 
-    private static IDisposable? CreateIcon(Action open, Action quit)
+    private static TrayIcon? ShowIcon(Action open, Action quit)
     {
         if (OperatingSystem.IsMacOS())
         {
-            return new MenuBarIcon(Path.Combine(BrolloApp.PublishedFolder ?? "", "menu-bar.png"), open, quit);
+            MenuBarIcon.Show(Path.Combine(BrolloApp.PublishedFolder ?? "", "menu-bar.png"), open, quit);
+            return null;
         }
 
         return OperatingSystem.IsWindows() ? new TrayIcon(open, quit) : null;
