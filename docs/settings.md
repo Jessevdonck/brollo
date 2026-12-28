@@ -7,7 +7,7 @@ Change a setting by adding it to the start command, such as `-- --Library:UseGpu
 
 Double-click "Brollo" on the desktop, or the [shortcut](../README.md#run-from-source) of the project, to start the app
 and open the page in your browser. Brollo keeps running when you close the page. Its icon next to the clock has a menu
-with **Open** and **Quit**. Windows can hide the icon behind the arrow there. When Brollo already runs, the shortcut
+with **Open** and **Quit**. On a Mac, that icon is in the menu bar. Windows can hide the icon behind the arrow there. When Brollo already runs, the shortcut
 only opens the page. A scan that was still running when you quit continues at the next start. Make the shortcut of the
 project again after moving the folder.
 
@@ -19,12 +19,14 @@ Brollo, not closing the browser.
 ## Media folder
 
 The API listens on `http://localhost:5210` only and scans the folder when it starts. The folder button on the page opens
-another folder. You can select a folder there or paste its path, but only on the computer that runs Brollo. On Windows,
-**Browse** opens the folder window of Windows there. Elsewhere, the page lists the folders itself. A reverse
+another folder. You can select a folder there or paste its path, but only on the computer that runs Brollo. In the app
+for Windows or Mac, **Browse** opens the folder window of the system there. Elsewhere, the page lists the folders itself. A reverse
 proxy on that computer counts as the computer itself, so everyone who can use the proxy can also see the names of your
 folders and open them on your screen. Every folder has its own index, so the names you gave to people are still there when you go back to it. To
 always start with the same folder, add `-- --Library:MediaFolder "C:\path\to\photos"` to the command. Leave it out to
 start with the folder you used last.
+
+On a Mac, a scan skips the library of the Photos app. Export the photos in it to a folder to search them.
 
 Click the name below an open photo or video to show the file in its folder.
 
@@ -59,7 +61,7 @@ names of people in them. That folder stays as it was, so you can delete it when 
 ## Models and GPU
 
 Brollo looks for `models/siglip2-base-patch16-224` in your local application data folder (`%LocalAppData%\Brollo`
-on Windows), then in the folder of the project and the folders above it. Set `Library:ModelFolder` when the models are
+on Windows, `~/Library/Application Support/Brollo` on a Mac), then in the folder of the project and the folders above it. Set `Library:ModelFolder` when the models are
 somewhere else.
 
 Brollo can also download the models itself. `Library:ModelCatalog` is the file that lists them, with their size and
@@ -67,7 +69,7 @@ SHA-256 (`models.json` next to the app by default). `Library:ModelDownloadUrl` i
 that have no address of their own.
 
 On Windows, photos and video frames are analyzed on the GPU through DirectML, which needs no extra installs. When
-that fails, the log says why and the CPU takes over. Set `Library:UseGpu` to `false` to always use the CPU. Models
+that fails, the log says why and the CPU takes over. On a Mac, they are analyzed on the CPU. Set `Library:UseGpu` to `false` to always use the CPU. Models
 created with an older version of the script only run on the CPU, so run the script again for those. The DirectML
 library is not open source: it comes with its own
 [Microsoft license](https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License), which allows shipping it with
@@ -76,7 +78,7 @@ Windows apps.
 ## Privacy
 
 The app from the installer asks GitHub at every start, and every twelve hours after that, whether there is a newer
-version. It sends its version number and the type of Windows and processor, and nothing about you or your files. An
+version. It sends its version number and the type of system and processor, and nothing about you or your files. An
 empty `Library:UpdateUrl` turns this off.
 
 Your photos, videos and searches never leave your computer. Brollo also turns off the usage data that ONNX Runtime
