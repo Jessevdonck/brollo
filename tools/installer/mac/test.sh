@@ -76,6 +76,7 @@ spctl --assess --verbose=4 "$app" || true
 (cd "$new" && exec python3 -m http.server 9000 > /dev/null 2>&1) &
 server=$!
 trap 'kill $server' EXIT
+wait_for "The server with the update starts" 30 curl --fail --silent http://localhost:9000/releases.osx-arm64.json
 
 open --env Library__UpdateUrl=http://localhost:9000/ "$app"
 wait_for "Brollo starts" 60 runs
@@ -99,6 +100,9 @@ finds "a cat" cat.jpg
 finds "pizza" pizza.heic
 finds "een hond" dog.jpg
 finds "a sunflower" talk.mp4
+get search --data-urlencode "query=ask not what your country can do for you" |
+    jq -e '.[0].path == "talk.mp4" and .[0].moments[0].text != null' > /dev/null || fail "Spoken words are not found"
+echo "OK: spoken words find talk.mp4"
 [ "$(get search --data-urlencode 'query=photo' --data-urlencode limit=200 | jq '[.[] | select(.path | contains("photoslibrary"))] | length')" = 0 ] ||
     fail "The library of Photos is scanned"
 wait_for "The update is downloaded" 60 grep -q "is installed when Brollo stops" "$data/log.txt"
