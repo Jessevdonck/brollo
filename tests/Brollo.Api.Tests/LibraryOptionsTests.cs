@@ -39,13 +39,21 @@ public class LibraryOptionsTests
             expected, new LibraryOptions { OllamaUrl = url, DescriptionModel = model }.DescribesOnThisComputer);
 
     [Fact]
-    public void The_app_does_not_start_with_an_index_inside_the_media_folder()
+    public async Task The_app_does_not_start_with_an_index_inside_the_media_folder()
     {
         using var factory = new ApiFactory();
-        using var wrong = factory.WithWebHostBuilder(builder =>
-            builder.UseSetting("Library:IndexPath", Path.Combine(factory.MediaFolder, "index.db")));
+        // Not through the factory: that one can hide the reason, when the app has stopped before it looks.
+        var builder = BrolloApp.CreateBuilder(
+        [
+            $"--Library:MediaFolder={factory.MediaFolder}",
+            $"--Library:IndexPath={Path.Combine(factory.MediaFolder, "index.db")}",
+            $"--Library:DataFolder={factory.DataFolder}",
+            $"--Library:ModelCatalog={Path.Combine(factory.MediaFolder, "..", "models.json")}",
+        ]);
+        await using var wrong = BrolloApp.Create(builder, folder: null);
 
-        var exception = Assert.Throws<OptionsValidationException>(() => wrong.CreateClient());
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => wrong.StartAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains("cannot be inside the media folder", exception.Message);
     }

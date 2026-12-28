@@ -46,7 +46,7 @@ describe('FolderForm', () => {
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('/'));
   });
 
-  it('opens the folder that was chosen in the window of Windows', async () => {
+  it('opens the folder that was chosen in the folder window', async () => {
     const { fixture, http, page } = await show(true);
     const browse = page.querySelector<HTMLButtonElement>('button[type=button]')!;
     const pick = () => http.expectOne(({ url }) => url === '/api/folders/pick');

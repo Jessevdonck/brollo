@@ -271,6 +271,18 @@ public sealed class MediaIndexerTests : IDisposable
     }
 
     [Fact]
+    public void The_library_of_Photos_is_only_skipped_on_a_Mac()
+    {
+        Directory.CreateDirectory(Path.Combine(Photos, "Photos Library.photoslibrary", "originals"));
+        WritePhoto("Photos Library.photoslibrary/originals/red.png", MagickColors.Red);
+
+        Update();
+
+        string[] library = OperatingSystem.IsMacOS() ? [] : ["Photos Library.photoslibrary/originals/red.png"];
+        Assert.Equal([.. library, "red.png", "trip/blue.png"], IndexedPaths());
+    }
+
+    [Fact]
     public void Folder_links_are_not_followed()
     {
         var link = Path.Combine(Photos, "trip", "loop");

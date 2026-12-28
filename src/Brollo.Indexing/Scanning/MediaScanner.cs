@@ -25,6 +25,9 @@ public static class MediaScanner
         [".3gp"] = MediaKind.Video,
     };
 
+    // The library of Photos on a Mac looks like a file there. Inside are copies and thumbnails without their names.
+    private const string PhotosLibrary = ".photoslibrary";
+
     public static MediaKind GetKind(string path) => Kinds[Path.GetExtension(path)];
 
     public static ScanResult Scan(string root)
@@ -51,9 +54,12 @@ public static class MediaScanner
             foreach (var entry in entries)
             {
                 // Links can loop back to a parent. OneDrive folders are reparse points without a link target.
-                if (entry is DirectoryInfo { LinkTarget: null } subfolder)
+                if (entry is DirectoryInfo subfolder)
                 {
-                    pending.Push(subfolder);
+                    if (subfolder.LinkTarget is null && !IsPhotosLibrary(subfolder))
+                    {
+                        pending.Push(subfolder);
+                    }
                 }
                 else if (entry is FileInfo file && Kinds.TryGetValue(file.Extension, out var kind))
                 {
@@ -66,6 +72,9 @@ public static class MediaScanner
         files.Sort((a, b) => string.CompareOrdinal(a.Path, b.Path));
         return new ScanResult(files, unreadable);
     }
+
+    private static bool IsPhotosLibrary(DirectoryInfo folder) =>
+        OperatingSystem.IsMacOS() && folder.Extension.Equals(PhotosLibrary, StringComparison.OrdinalIgnoreCase);
 
     private static string RelativePath(string root, FileSystemInfo entry) =>
         Path.GetRelativePath(root, entry.FullName).Replace(Path.DirectorySeparatorChar, '/');

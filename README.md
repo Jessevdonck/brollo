@@ -13,9 +13,9 @@ Find any moment in your own photos and videos by typing what you remember, all o
 [![Tests](https://img.shields.io/github/actions/workflow/status/Jessevdonck/brollo/tests.yml?branch=main&label=tests&labelColor=2c2c2e)](https://github.com/Jessevdonck/brollo/actions/workflows/tests.yml?query=branch%3Amain)
 [![Release](https://img.shields.io/github/v/release/Jessevdonck/brollo?label=release&labelColor=2c2c2e&color=6e6e73)](https://github.com/Jessevdonck/brollo/releases/latest)
 [![License](https://img.shields.io/github/license/Jessevdonck/brollo?label=license&labelColor=2c2c2e&color=6e6e73)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows-6e6e73?labelColor=2c2c2e)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-6e6e73?labelColor=2c2c2e)
 
-[![Download for Windows](docs/download.svg)](../../releases/latest)
+[![Download for Windows or Mac](docs/download.svg)](../../releases/latest)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/library.jpg">
@@ -29,6 +29,14 @@ Find any moment in your own photos and videos by typing what you remember, all o
 - Never changes your files
 
 [Optional](docs/optional-features.md): search by spoken words, people, places, in Dutch, or in descriptions of videos.
+
+## On a Mac
+
+Brollo needs an Apple chip (M1 or newer) and macOS 15 or later. Open `Brollo.dmg` and drag Brollo to **Applications**.
+macOS blocks it the first time, because Apple has not checked it. Open it once, choose **Done**, then open
+**System Settings** > **Privacy & Security**, scroll down and choose **Open Anyway**.
+
+Brollo searches folders. To search photos that are in the Photos app, export them to a folder first.
 
 ## Run from source
 

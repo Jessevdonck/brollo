@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "brollo",
   "display_name": "Brollo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Search your own photos and videos by what they show and by what is said in them.",
   "long_description": "Brollo has to be running on this computer. The assistant can search your library, read the details of a file and look at a small version of it. It cannot change anything.\n\nThis extension only connects to Brollo on this computer. If the model of the assistant runs in the cloud, the names, texts and images it asks for go to the company behind it.",
   "author": {
@@ -41,7 +41,7 @@
     }
   ],
   "compatibility": {
-    "platforms": ["win32"],
+    "platforms": ["win32", "darwin"],
     "runtimes": { "node": ">=18.0.0" }
   }
 }

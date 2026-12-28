@@ -15,14 +15,23 @@ var options = BrolloApp.ReadOptions(settings);
 if (options.IsDesktopApp)
 {
     // The installer also starts the app, for example before it is removed. This call then does not return.
+    var installer = VelopackApp.Build();
     if (OperatingSystem.IsWindows())
     {
-        VelopackApp.Build()
-            .OnBeforeUninstallFastCallback(_ => DataRemover.AskAndRemove(options))
-            .Run();
+        installer.OnBeforeUninstallFastCallback(_ => DataRemover.AskAndRemove(options));
     }
 
-    await DesktopApp.Run(settings, (log, quit) => Run(args, log, quit));
+    installer.Run();
+
+    var desktopApp = () => DesktopApp.Run(settings, (log, quit) => Run(args, log, quit));
+    if (OperatingSystem.IsMacOS())
+    {
+        MacApp.Run(desktopApp);
+    }
+    else
+    {
+        await desktopApp();
+    }
 }
 else
 {

@@ -1,0 +1,90 @@
+name: Mac app
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 0.1.0
+        required: true
+  pull_request:
+    paths:
+      - src/**
+      - tools/installer/mac/**
+      - tools/extension/**
+      - .config/dotnet-tools.json
+      - .github/workflows/mac.yml
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version || '0.0.2' }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/cache@v5
+        with:
+          path: artifacts/cache/ffmpeg-mac
+          key: ffmpeg-mac-${{ hashFiles('tools/installer/mac/build-ffmpeg.sh') }}
+      - name: Install the tools for FFmpeg
+        run: brew install meson ninja
+      - name: Build an older version, to test the update
+        run: tools/installer/mac/build.sh 0.0.1 artifacts/mac-old
+      - name: Build
+        run: tools/installer/mac/build.sh "$VERSION" artifacts/mac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: |
+            artifacts/mac
+            artifacts/cache/ffmpeg-mac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-old
+          path: artifacts/mac-old/Brollo.dmg
+          retention-days: 1
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac
+          path: artifacts
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac-old
+          path: artifacts/mac-old
+      - uses: actions/cache@v5
+        with:
+          path: ~/Library/Application Support/Brollo/models
+          key: models-${{ hashFiles('src/Brollo.Api/models.json') }}
+      - name: Install, scan, search and update
+        run: |
+          chmod +x artifacts/cache/ffmpeg-mac/ffmpeg
+          tools/installer/mac/test.sh artifacts/mac-old artifacts/mac
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: artifacts/screenshots
+          if-no-files-found: ignore

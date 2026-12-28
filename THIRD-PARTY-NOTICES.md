@@ -22,6 +22,7 @@ test files and screenshots, none of it is in this repository: it is downloaded w
 | Name | Used for | License |
 | --- | --- | --- |
 | [FFmpeg](https://ffmpeg.org/legal.html) | Reading videos | LGPL 2.1 or later, or GPL, depending on the build. Brollo starts it as a separate program |
+| [dav1d](https://code.videolan.org/videolan/dav1d), © 2018-2025 VideoLAN and dav1d authors | Reading AV1 videos, in the FFmpeg of the Mac app | BSD 2-Clause |
 | [Ollama](https://github.com/ollama/ollama) | Running Qwen3-VL | MIT |
 
 ## Libraries

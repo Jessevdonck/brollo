@@ -19,7 +19,7 @@ The API listens on `http://localhost:5210`.
 | `GET /api/files/{id}/thumbnail?at=12.5&size=Small` | A JPEG of the photo, or of the video at that second (`Small` or `Large`) |
 | `GET /api/files/{id}/place` | Where the photo or video was made, and whether that is an estimate |
 | `GET /api/files/{id}/descriptions` | What happens in the video, for every two minutes |
-| `POST /api/files/{id}/show` | Opens the folder of the photo or video, on Windows with the file selected. Only answers the computer that runs Brollo |
+| `POST /api/files/{id}/show` | Opens the folder of the photo or video, on Windows and macOS with the file selected. Only answers the computer that runs Brollo |
 | `GET /api/people` | People with a name, and people in more than one file |
 | `PUT /api/people/{id}/name` | Gives a person a name, or another name: `{"name": "Anna"}`. For a name that someone already has, the answer is 409, unless `"joinExisting": true` makes them one person |
 | `DELETE /api/people/{id}/name` | Removes the name. The person and the faces stay |
@@ -29,7 +29,7 @@ The API listens on `http://localhost:5210`.
 | `GET /api/library` | The open folder, and the folders that were opened before |
 | `PUT /api/library` | Opens another folder: `{"folder": "C:\\path\\to\\photos"}`. Brollo starts again with that folder, which takes a moment |
 | `GET /api/folders?path=D:\photos` | The folders inside this one, or the places to start from without `path`. Only answers the computer that runs Brollo, just like opening a folder |
-| `POST /api/folders/pick?start=D:\photos` | Opens the folder window of Windows and answers with the chosen folder, or `null` after Cancel: `{"folder": "D:\\photos"}`. Elsewhere, the answer is 404. Only answers the computer that runs Brollo |
+| `POST /api/folders/pick?start=D:\photos` | Opens the folder window of Windows or macOS and answers with the chosen folder, or `null` after Cancel: `{"folder": "D:\\photos"}`. Elsewhere, the answer is 404. Only answers the computer that runs Brollo |
 | `GET /api/models` | The models that Brollo can download, which ones are there, and the progress of the download. `canSearch` tells whether the required models are there |
 | `POST /api/models` | Downloads models: `{"parts": ["places", "dutch"]}`. The required ones always come along. Brollo starts again when they are there. Only answers the computer that runs Brollo |
 | `DELETE /api/models/download` | Stops the download. The next one continues where it stopped. Only answers the computer that runs Brollo |

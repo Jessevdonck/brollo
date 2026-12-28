@@ -21,14 +21,18 @@ namespace Brollo.Api;
 
 public static class BrolloApp
 {
+    // Where a published app has its page and settings: next to it, or in the folder that macOS has for them.
+    public static string? PublishedFolder { get; } =
+        new[] { AppContext.BaseDirectory, Path.GetFullPath("../Resources", AppContext.BaseDirectory) }
+            .FirstOrDefault(folder => File.Exists(Path.Combine(folder, "wwwroot", "index.html")));
+
     public static WebApplicationBuilder CreateBuilder(string[] args)
     {
-        // A published app has its page and settings next to it, but can be started from any folder.
-        var isPublished = File.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html"));
+        // A published app can be started from any folder.
         return WebApplication.CreateBuilder(new WebApplicationOptions
         {
             Args = args,
-            ContentRootPath = isPublished ? AppContext.BaseDirectory : null,
+            ContentRootPath = PublishedFolder,
         });
     }
 

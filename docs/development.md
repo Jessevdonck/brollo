@@ -12,8 +12,8 @@ node --test tools/extension/server.test.js
 
 In Windows PowerShell, type `npm.cmd` instead of `npm`. Tests that need a model are skipped when it is not in `models/`.
 
-GitHub runs these tests for every pull request and every change of `main`, without the models. Only make a release from
-a version that passed, and run the tests with the models before it.
+GitHub runs these tests on Windows and macOS for every pull request and every change of `main`, without the models. Only
+make a release from a version that passed, and run the tests with the models before it.
 
 ## Search from the console
 
@@ -78,7 +78,7 @@ So does `src/Brollo.Api`. Only `Program`, `BrolloApp` and `LibraryOptions` are n
 | Folder | Content |
 | --- | --- |
 | `Assistants` | The MCP server for AI assistants |
-| `Desktop` | What the installed app needs on Windows, such as the icon next to the clock |
+| `Desktop` | What the installed app needs on Windows and macOS, such as the icon next to the clock |
 | `Endpoints` | The addresses of the API |
 | `Folders` | Choosing the media folder, and finding files in it |
 | `Indexing` | Runs the scan and the analyses in the background |
@@ -119,6 +119,23 @@ The app is installed in `%LocalAppData%\BrolloApp`. Its data stays in `%LocalApp
 asks whether that has to go too.
 
 To test the app without tabs opening in your browser, set the environment variable `Library__OpensPage` to `false`.
+
+## Make the app for a Mac
+
+This only works on a Mac. GitHub does it for you: start the workflow **Mac app** with the version, and download `mac`
+from the result. It also installs the app on two versions of macOS, lets it scan and search, and updates it from an
+older version. On your own Mac, with .NET, Node.js, `meson`, `ninja` and `jq`:
+
+```
+tools/installer/mac/build.sh 0.1.0
+```
+
+Add these files to the same release as the ones for Windows: `Brollo.dmg`, `Brollo-<version>.dmg`,
+`releases.osx-arm64.json` and the `.nupkg` with the new version. The app looks for updates in the latest release, so
+every release needs them.
+
+The app is signed without a name, because it has no account at Apple. So macOS blocks it until someone allows it in
+**System Settings**. FFmpeg is built from its source, without the parts under the GPL.
 
 ## Make the extension
 
