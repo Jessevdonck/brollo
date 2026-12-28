@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace Brollo.Api.Desktop;
 
-// Replaces the console window: an icon next to the clock shows that Brollo runs, and a message why it could not start.
+// Replaces the console window: an icon next to the clock, or in the menu bar of a Mac, shows that Brollo runs, and a message why it could not start.
 public static partial class DesktopApp
 {
     private const uint ErrorIcon = 0x10;
@@ -33,9 +33,7 @@ public static partial class DesktopApp
             var updater = new AppUpdater(options.UpdateUrl, log.CreateLogger(nameof(AppUpdater)));
             _ = updater.KeepDownloading();
             using var quit = new CancellationTokenSource();
-            using var icon = OperatingSystem.IsWindows()
-                ? new TrayIcon(() => OpenPage(address), quit.Cancel)
-                : null;
+            using var icon = CreateIcon(() => OpenPage(address), quit.Cancel);
             var app = run(log, quit.Token);
             await OpenPageWhenReady(address, openPage, app);
             await app;
@@ -43,12 +41,22 @@ public static partial class DesktopApp
         }
         catch (Exception exception)
         {
-            ShowError($"Brollo stopped because of a problem.\n\n{exception.Message}\n\nMore details: {logPath}");
+            await ShowError($"Brollo stopped because of a problem.\n\n{exception.Message}\n\nMore details: {logPath}");
         }
     }
 
     public static bool Ask(string question) =>
         OperatingSystem.IsWindows() && MessageBox(0, question, "Brollo", QuestionWithNoAsDefault) == Yes;
+
+    private static IDisposable? CreateIcon(Action open, Action quit)
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            return new MenuBarIcon(Path.Combine(BrolloApp.PublishedFolder ?? "", "menu-bar.png"), open, quit);
+        }
+
+        return OperatingSystem.IsWindows() ? new TrayIcon(open, quit) : null;
+    }
 
     private static async Task OpenPageWhenReady(string address, Action openPage, Task app)
     {
@@ -91,11 +99,15 @@ public static partial class DesktopApp
         }
     }
 
-    private static void ShowError(string message)
+    private static async Task ShowError(string message)
     {
         if (OperatingSystem.IsWindows())
         {
             _ = MessageBox(0, message, "Brollo", ErrorIcon);
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            await MacApp.ShowError("Brollo", message);
         }
         else
         {

@@ -6,7 +6,10 @@ public sealed class FolderOpener : IFolderOpener
 {
     public void ShowFile(string path)
     {
-        using var process = Process.Start(OperatingSystem.IsWindows() ? SelectInExplorer(path) : OpenFolderOf(path));
+        using var process = Process.Start(
+            OperatingSystem.IsWindows() ? SelectInExplorer(path)
+            : OperatingSystem.IsMacOS() ? new ProcessStartInfo("open", ["-R", path])
+            : OpenFolderOf(path));
     }
 
     // Explorer only understands quotes around the path itself, so this can't be a list of arguments.

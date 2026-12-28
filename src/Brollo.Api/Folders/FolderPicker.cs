@@ -1,11 +1,13 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using Brollo.Api.Desktop;
 
 namespace Brollo.Api.Folders;
 
-// A browser does not tell a page where a folder is, so the app shows the window of Windows itself.
+// A browser does not tell a page where a folder is, so the app shows the window of Windows or macOS itself.
 public sealed partial class FolderPicker : IFolderPicker
 {
+    private const string Title = "Folder with your photos and videos";
     private const uint PickFolders = 0x20;
     private const uint OnlyRealFolders = 0x40;
     private const uint FileSystemPath = 0x80058000;
@@ -15,18 +17,25 @@ public sealed partial class FolderPicker : IFolderPicker
 
     private int _isOpen;
 
-    public bool IsAvailable => OperatingSystem.IsWindows() && Environment.UserInteractive;
+    public bool IsAvailable => OperatingSystem.IsMacOS()
+        ? MacApp.IsRunning
+        : OperatingSystem.IsWindows() && Environment.UserInteractive;
 
     public async Task<string?> Pick(string? startFolder)
     {
-        if (!OperatingSystem.IsWindows() || Interlocked.Exchange(ref _isOpen, 1) == 1)
+        if (!IsAvailable || Interlocked.Exchange(ref _isOpen, 1) == 1)
         {
             return null;
         }
 
         try
         {
-            return await ShowOnOwnThread(startFolder);
+            if (OperatingSystem.IsMacOS())
+            {
+                return await MacApp.PickFolder(Title, startFolder);
+            }
+
+            return OperatingSystem.IsWindows() ? await ShowOnOwnThread(startFolder) : null;
         }
         finally
         {
@@ -69,7 +78,7 @@ public sealed partial class FolderPicker : IFolderPicker
             var dialog = (IFileOpenDialog)new FileOpenDialog();
             dialog.GetOptions(out var options);
             dialog.SetOptions(options | PickFolders | OnlyRealFolders);
-            dialog.SetTitle("Folder with your photos and videos");
+            dialog.SetTitle(Title);
             if (startFolder is not null && Directory.Exists(startFolder))
             {
                 SHCreateItemFromParsingName(startFolder, 0, typeof(IShellItem).GUID, out var start);

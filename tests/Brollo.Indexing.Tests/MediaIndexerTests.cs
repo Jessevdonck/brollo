@@ -271,6 +271,17 @@ public sealed class MediaIndexerTests : IDisposable
     }
 
     [Fact]
+    public void The_library_of_Photos_on_a_Mac_is_skipped()
+    {
+        Directory.CreateDirectory(Path.Combine(Photos, "Photos Library.photoslibrary", "originals"));
+        WritePhoto("Photos Library.photoslibrary/originals/red.png", MagickColors.Red);
+
+        Update();
+
+        Assert.Equal(["red.png", "trip/blue.png"], IndexedPaths());
+    }
+
+    [Fact]
     public void Folder_links_are_not_followed()
     {
         var link = Path.Combine(Photos, "trip", "loop");
